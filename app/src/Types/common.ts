@@ -18,7 +18,7 @@ export interface TimeSeriesPoint {
 export interface Subscription {
   id: string;
   clientId: string;
-  plan: 'basic' | 'standard' | 'premium';
+  plan: 'normal' | 'premium';
   type: 'telecom' | 'fishfarm';
   startDate: string;
   endDate: string;
