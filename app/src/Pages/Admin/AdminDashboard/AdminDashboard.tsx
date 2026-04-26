@@ -21,8 +21,7 @@ const tooltipStyle = {
 
 const planBadgeClass = (plan: string) => {
   const map: Record<string, string> = {
-    basic: styles.planBasic,
-    standard: styles.planStandard,
+    normal: styles.planNormal,
     premium: styles.planPremium,
   };
   return map[plan] ?? '';
@@ -101,7 +100,7 @@ export const AdminDashboard = () => {
             <LineChart data={metrics.revenueHistory}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={12} />
-              <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`} />
               <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: 'var(--color-text-primary)' }} />
               <Line type="monotone" dataKey="value" stroke="var(--color-chart-1)" strokeWidth={2} dot={false} />
             </LineChart>
@@ -130,12 +129,12 @@ export const AdminDashboard = () => {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Revenue por Plan" subtitle="Basic / Standard / Premium">
+        <ChartCard title="Revenue por Plan" subtitle="Normal / Premium">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={metrics.revenueByPlan}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="plan" stroke="var(--color-text-muted)" fontSize={12} />
-              <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`} />
               <Tooltip contentStyle={tooltipStyle} />
               <Bar dataKey="amount" radius={[4, 4, 0, 0]}>
                 {metrics.revenueByPlan.map((_, i) => (

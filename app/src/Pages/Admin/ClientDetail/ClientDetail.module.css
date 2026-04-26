@@ -94,12 +94,7 @@
   text-transform: uppercase;
 }
 
-.planBasic {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.planStandard {
+.planNormal {
   background: var(--color-info-bg);
   color: var(--color-info);
 }
