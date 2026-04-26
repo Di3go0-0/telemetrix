@@ -11,73 +11,99 @@
 
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: var(--space-md);
 }
 
-.sitesGrid {
+.towersGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-md);
 }
 
-.siteHeader {
+.towerCard {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.towerHeader {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: var(--space-md);
   padding-bottom: var(--space-sm);
   border-bottom: 1px solid var(--color-border-light);
 }
 
-.siteName {
+.towerName {
   font-size: var(--text-base);
   font-weight: 600;
-  margin-bottom: var(--space-xs);
+  margin-bottom: 2px;
 }
 
-.siteRegion {
+.towerMeta {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 
-.antennaList {
+.sensorGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+}
+
+.sensorGroup {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
 }
 
-.antennaItem {
+.sensorGroupTitle {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.sensorRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-sm);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: background var(--transition-fast);
+  gap: var(--space-xs);
 }
 
-.antennaItem:hover {
-  background: var(--color-surface-hover);
-}
-
-.antennaInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.antennaName {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
-
-.antennaMetrics {
-  display: flex;
-  gap: var(--space-md);
-  font-size: var(--text-sm);
+.sensorLabel {
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.sensorValue {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.sensorWarn {
+  color: var(--color-warning);
+}
+
+.sensorDanger {
+  color: var(--color-danger);
+}
+
+.sensorAlert {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  padding: 1px var(--space-xs);
+  border-radius: var(--radius-sm);
+  text-align: center;
 }
 
 .chartsGrid {
@@ -138,6 +164,10 @@
   .statsGrid {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .sensorGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (max-width: 768px) {
@@ -145,12 +175,12 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .sitesGrid,
+  .towersGrid,
   .chartsGrid {
     grid-template-columns: 1fr;
   }
 
-  .antennaMetrics {
-    display: none;
+  .sensorGrid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

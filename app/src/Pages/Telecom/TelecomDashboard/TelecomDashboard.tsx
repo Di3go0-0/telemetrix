@@ -1,14 +1,15 @@
 import { useNavigate } from 'react-router';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, BarChart, Bar,
+  ResponsiveContainer, LineChart, Line,
 } from 'recharts';
 import { StatCard } from '../../../Components/StatCard';
 import { ChartCard } from '../../../Components/ChartCard';
 import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
 import { Card } from '../../../Components/Card';
-import { mockTelecomSites, mockTelecomAlerts } from '../../../Data';
+import { mockTelecomTowers, mockTelecomAlerts } from '../../../Data';
+import { formatPercent } from '../../../Utils';
 import styles from './TelecomDashboard.module.css';
 
 const tooltipStyle = {
@@ -17,113 +18,150 @@ const tooltipStyle = {
   borderRadius: '8px',
 };
 
+const towerTypeLabels: Record<string, string> = {
+  torre: 'Torre',
+  'estacion-base': 'Estacion Base',
+  shelter: 'Shelter',
+};
+
 export const TelecomDashboard = () => {
   const navigate = useNavigate();
-  const allAntennas = mockTelecomSites.flatMap((s) => s.antennas);
-  const online = allAntennas.filter((a) => a.status === 'online').length;
-  const offline = allAntennas.filter((a) => a.status === 'offline').length;
-  const avgSignal = Math.round(
-    allAntennas.filter((a) => a.status !== 'offline').reduce((sum, a) => sum + a.signalStrength, 0) /
-    allAntennas.filter((a) => a.status !== 'offline').length,
-  );
+  const towers = mockTelecomTowers;
+  const allAntennas = towers.flatMap((t) => t.equipment.antennas);
   const activeAlerts = mockTelecomAlerts.filter((a) => !a.acknowledged).length;
-
-  const signalData = allAntennas[0].signalHistory.map((point, i) => {
-    const entry: Record<string, string | number> = { timestamp: point.timestamp.slice(5) };
-    allAntennas.filter((a) => a.status !== 'offline').forEach((ant) => {
-      entry[ant.name] = ant.signalHistory[i]?.value ?? 0;
-    });
-    return entry;
-  });
-
-  const bandwidthData = allAntennas
-    .filter((a) => a.status !== 'offline')
-    .map((ant) => ({
-      name: ant.name,
-      bandwidth: ant.bandwidth,
-    }));
-
-  const chartColors = [
-    'var(--color-chart-1)', 'var(--color-chart-2)', 'var(--color-chart-3)',
-    'var(--color-chart-4)', 'var(--color-chart-5)', 'var(--color-chart-6)',
-  ];
+  const criticalAlerts = mockTelecomAlerts.filter((a) => a.severity === 'critical' && !a.acknowledged).length;
+  const avgBattery = Math.round(towers.reduce((s, t) => s + t.energy.batteryLevel, 0) / towers.length);
+  const powerFailures = towers.filter((t) => t.energy.powerFailure).length;
 
   return (
     <div className={styles.dashboard}>
-      <h1 className={styles.pageTitle}>Monitoreo Telecomunicaciones</h1>
+      <h1 className={styles.pageTitle}>Monitoreo de Infraestructura</h1>
 
       <div className={styles.statsGrid}>
-        <StatCard title="Total Antenas" value={allAntennas.length} variant="default" />
-        <StatCard title="En Linea" value={online} variant="success" />
-        <StatCard title="Desconectadas" value={offline} variant="danger" />
-        <StatCard title="Senal Promedio" value={`${avgSignal} dBm`} variant="default" />
+        <StatCard title="Torres / Sitios" value={towers.length} variant="default" />
+        <StatCard title="Antenas Activas" value={allAntennas.filter((a) => a.status === 'online').length} variant="success" />
+        <StatCard title="Alertas Criticas" value={criticalAlerts} variant="danger" />
         <StatCard title="Alertas Activas" value={activeAlerts} variant="warning" />
+        <StatCard title="Bateria Promedio" value={formatPercent(avgBattery)} variant={avgBattery < 30 ? 'danger' : 'default'} />
+        <StatCard title="Fallas Electricas" value={powerFailures} variant={powerFailures > 0 ? 'warning' : 'success'} />
       </div>
 
-      <div className={styles.sitesGrid}>
-        {mockTelecomSites.map((site) => (
-          <Card key={site.id}>
-            <div className={styles.siteHeader}>
-              <div>
-                <h3 className={styles.siteName}>{site.name}</h3>
-                <span className={styles.siteRegion}>{site.region}</span>
+      <div className={styles.towersGrid}>
+        {towers.map((tower) => (
+          <Card key={tower.id}>
+            <div className={styles.towerCard} onClick={() => navigate(`/telecom/tower/${tower.id}`)}>
+              <div className={styles.towerHeader}>
+                <div>
+                  <h3 className={styles.towerName}>{tower.name}</h3>
+                  <span className={styles.towerMeta}>{towerTypeLabels[tower.type]} - {tower.region}</span>
+                </div>
+                <StatusIndicator status={tower.overallStatus} />
               </div>
-              <StatusIndicator status={site.overallStatus} />
-            </div>
-            <div className={styles.antennaList}>
-              {site.antennas.map((ant) => (
-                <div
-                  key={ant.id}
-                  className={styles.antennaItem}
-                  onClick={() => navigate(`/telecom/antenna/${ant.id}`)}
-                >
-                  <div className={styles.antennaInfo}>
-                    <StatusIndicator status={ant.status} />
-                    <span className={styles.antennaName}>{ant.name}</span>
+
+              <div className={styles.sensorGrid}>
+                <div className={styles.sensorGroup}>
+                  <span className={styles.sensorGroupTitle}>Ambiente</span>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Temp</span>
+                    <span className={`${styles.sensorValue} ${tower.environment.temperature > 40 ? styles.sensorWarn : ''}`}>{tower.environment.temperature}°C</span>
                   </div>
-                  <div className={styles.antennaMetrics}>
-                    <span>{ant.status !== 'offline' ? `${ant.signalStrength} dBm` : '---'}</span>
-                    <span>{ant.status !== 'offline' ? `${ant.bandwidth} Mbps` : '---'}</span>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Humedad</span>
+                    <span className={`${styles.sensorValue} ${tower.environment.humidity > 80 ? styles.sensorWarn : ''}`}>{tower.environment.humidity}%</span>
+                  </div>
+                  {tower.environment.smokeDetected && <span className={styles.sensorAlert}>Humo</span>}
+                  {tower.environment.floodDetected && <span className={styles.sensorAlert}>Inundacion</span>}
+                </div>
+
+                <div className={styles.sensorGroup}>
+                  <span className={styles.sensorGroupTitle}>Energia</span>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Bateria</span>
+                    <span className={`${styles.sensorValue} ${tower.energy.batteryLevel < 25 ? styles.sensorDanger : ''}`}>{tower.energy.batteryLevel}%</span>
+                  </div>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Voltaje</span>
+                    <span className={styles.sensorValue}>{tower.energy.voltage}V</span>
+                  </div>
+                  {tower.energy.powerFailure && <span className={styles.sensorAlert}>Falla electrica</span>}
+                  {tower.energy.fuelLevel !== undefined && tower.energy.fuelLevel < 25 && (
+                    <span className={styles.sensorAlert}>Combustible {tower.energy.fuelLevel}%</span>
+                  )}
+                </div>
+
+                <div className={styles.sensorGroup}>
+                  <span className={styles.sensorGroupTitle}>Estructura</span>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Vibracion</span>
+                    <span className={`${styles.sensorValue} ${tower.structure.vibration > 3 ? styles.sensorWarn : ''}`}>{tower.structure.vibration} mm/s</span>
+                  </div>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Inclinacion</span>
+                    <span className={styles.sensorValue}>{tower.structure.tilt}°</span>
                   </div>
                 </div>
-              ))}
+
+                <div className={styles.sensorGroup}>
+                  <span className={styles.sensorGroupTitle}>Seguridad</span>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Puerta</span>
+                    <span className={`${styles.sensorValue} ${tower.security.doorOpen ? styles.sensorDanger : ''}`}>{tower.security.doorOpen ? 'Abierta' : 'Cerrada'}</span>
+                  </div>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Acceso</span>
+                    <span className={styles.sensorValue}>{tower.security.lastAccessBy}</span>
+                  </div>
+                </div>
+
+                <div className={styles.sensorGroup}>
+                  <span className={styles.sensorGroupTitle}>Equipos</span>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>CPU</span>
+                    <span className={`${styles.sensorValue} ${tower.equipment.routerCpu > 80 ? styles.sensorWarn : ''}`}>{tower.equipment.routerCpu}%</span>
+                  </div>
+                  <div className={styles.sensorRow}>
+                    <span className={styles.sensorLabel}>Latencia</span>
+                    <span className={`${styles.sensorValue} ${tower.equipment.linkLatency > 30 ? styles.sensorWarn : ''}`}>{tower.equipment.linkLatency}ms</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </Card>
         ))}
       </div>
 
       <div className={styles.chartsGrid}>
-        <ChartCard title="Historial de Senal" subtitle="Ultimos 30 dias (dBm)">
+        <ChartCard title="Consumo Energetico" subtitle="kWh - ultimos 30 dias">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={signalData}>
+            <AreaChart data={towers[0].energy.consumptionHistory.map((p, i) => ({
+              timestamp: p.timestamp.slice(5),
+              [towers[0].name]: p.value,
+              [towers[1].name]: towers[1].energy.consumptionHistory[i]?.value ?? 0,
+            }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={11} />
               <YAxis stroke="var(--color-text-muted)" fontSize={11} />
               <Tooltip contentStyle={tooltipStyle} />
-              {allAntennas.filter((a) => a.status !== 'offline').map((ant, i) => (
-                <Area
-                  key={ant.id}
-                  type="monotone"
-                  dataKey={ant.name}
-                  stroke={chartColors[i % chartColors.length]}
-                  fill={chartColors[i % chartColors.length]}
-                  fillOpacity={0.1}
-                  strokeWidth={2}
-                />
-              ))}
+              <Area type="monotone" dataKey={towers[0].name} stroke="var(--color-chart-1)" fill="var(--color-chart-1)" fillOpacity={0.1} strokeWidth={2} />
+              <Area type="monotone" dataKey={towers[1].name} stroke="var(--color-chart-2)" fill="var(--color-chart-2)" fillOpacity={0.1} strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Ancho de Banda Actual" subtitle="Mbps por antena">
+        <ChartCard title="Nivel de Bateria" subtitle="% - ultimos 30 dias">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={bandwidthData}>
+            <LineChart data={towers[0].energy.batteryHistory.map((p, i) => ({
+              timestamp: p.timestamp.slice(5),
+              [towers[0].name]: p.value,
+              [towers[1].name]: towers[1].energy.batteryHistory[i]?.value ?? 0,
+            }))}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis dataKey="name" stroke="var(--color-text-muted)" fontSize={12} />
-              <YAxis stroke="var(--color-text-muted)" fontSize={12} />
+              <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={11} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={11} domain={[0, 100]} />
               <Tooltip contentStyle={tooltipStyle} />
-              <Bar dataKey="bandwidth" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
-            </BarChart>
+              <Line type="monotone" dataKey={towers[0].name} stroke="var(--color-chart-4)" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey={towers[1].name} stroke="var(--color-chart-2)" strokeWidth={2} dot={false} />
+            </LineChart>
           </ResponsiveContainer>
         </ChartCard>
       </div>
