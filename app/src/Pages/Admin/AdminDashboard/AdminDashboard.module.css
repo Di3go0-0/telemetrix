@@ -4,9 +4,22 @@
   gap: var(--space-xl);
 }
 
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
 .pageTitle {
   font-size: var(--text-2xl);
   font-weight: 700;
+}
+
+.exportRow {
+  display: flex;
+  gap: var(--space-sm);
 }
 
 .statsGrid {

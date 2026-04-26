@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import { Card } from '../../../Components/Card';
 import { ChartCard } from '../../../Components/ChartCard';
+import { ExportButton } from '../../../Components/ExportButton';
 import { mockAIReports } from '../../../Data';
 import { formatNumber, formatPercent } from '../../../Utils';
 import styles from './AIReports.module.css';
@@ -63,6 +64,9 @@ export const AIReports = () => {
         <div>
           <h1 className={styles.pageTitle}>Reportes AI</h1>
           <p className={styles.subtitle}>Analisis inteligente de tu operacion acuicola</p>
+          <div style={{ display: 'flex', gap: 'var(--space-sm)', marginTop: 'var(--space-sm)' }}>
+            <ExportButton label="Descargar Reporte" format="PDF" />
+          </div>
         </div>
         <div className={styles.monthSelector}>
           {mockAIReports.map((r) => (

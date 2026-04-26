@@ -6,6 +6,7 @@ import {
 import { StatCard } from '../../../Components/StatCard';
 import { ChartCard } from '../../../Components/ChartCard';
 import { DataTable } from '../../../Components/DataTable';
+import { ExportButton } from '../../../Components/ExportButton';
 import { mockClients, mockRevenueMetrics } from '../../../Data';
 import { formatCurrency, formatPercent, formatPlanName } from '../../../Utils';
 import type { Client } from '../../../Types';
@@ -88,7 +89,13 @@ export const AdminDashboard = () => {
 
   return (
     <div className={styles.dashboard}>
-      <h1 className={styles.pageTitle}>Panel de Administracion</h1>
+      <div className={styles.titleRow}>
+        <h1 className={styles.pageTitle}>Panel de Administracion</h1>
+        <div className={styles.exportRow}>
+          <ExportButton label="Exportar" format="PDF" />
+          <ExportButton label="Exportar" format="CSV" />
+        </div>
+      </div>
 
       <div className={styles.statsGrid}>
         <StatCard title="MRR" value={formatCurrency(metrics.totalMRR)} change={8.5} variant="default" />
