@@ -30,7 +30,7 @@ export const PondDetail = () => {
     return (
       <div className={styles.notFound}>
         <h2>Estanque no encontrado</h2>
-        <Link to="/fishfarm">Volver al dashboard</Link>
+        <Link to="/app/fishfarm">Volver al dashboard</Link>
       </div>
     );
   }
@@ -50,7 +50,7 @@ export const PondDetail = () => {
   return (
     <div className={styles.detail}>
       <div className={styles.breadcrumb}>
-        <Link to="/fishfarm">Piscifactoria</Link>
+        <Link to="/app/fishfarm">Piscifactoria</Link>
         <span>/</span>
         <span>{pond.name}</span>
       </div>

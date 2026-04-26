@@ -40,7 +40,7 @@ const columns = [
     header: 'Plan',
     render: (val: Client['plan']) => (
       <span className={`${styles.planBadge} ${planBadgeClass(val)}`}>
-        {val.charAt(0).toUpperCase() + val.slice(1)}
+        {val === 'premium' ? 'AI' : 'Normal'}
       </span>
     ),
   },
@@ -73,7 +73,7 @@ export const ClientsList = () => {
       <DataTable
         data={mockClients}
         columns={columns}
-        onRowClick={(client: Client) => navigate(`/admin/clients/${client.id}`)}
+        onRowClick={(client: Client) => navigate(`/app/admin/clients/${client.id}`)}
       />
     </div>
   );

@@ -14,7 +14,7 @@ export const Login = () => {
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
 
   const handleSubmit = (e: FormEvent) => {
@@ -28,7 +28,7 @@ export const Login = () => {
 
     const success = login(username, password);
     if (success) {
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     } else {
       setError('Credenciales incorrectas');
     }

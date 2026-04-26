@@ -3,10 +3,10 @@ import { useAuth } from '../../Contexts/Auth';
 import type { UserRole } from '../../Types';
 
 const roleRoutes: Record<UserRole, string> = {
-  admin: '/admin',
-  telecom: '/telecom',
-  'fishfarm-normal': '/fishfarm',
-  'fishfarm-premium': '/fishfarm',
+  admin: '/app/admin',
+  telecom: '/app/telecom',
+  'fishfarm-normal': '/app/fishfarm',
+  'fishfarm-premium': '/app/fishfarm',
 };
 
 export const RoleRedirect = () => {

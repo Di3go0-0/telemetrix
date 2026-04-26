@@ -14,7 +14,7 @@ export const ClientDetail = () => {
     return (
       <div className={styles.notFound}>
         <h2>Cliente no encontrado</h2>
-        <Link to="/admin/clients">Volver a clientes</Link>
+        <Link to="/app/admin/clients">Volver a clientes</Link>
       </div>
     );
   }
@@ -26,9 +26,9 @@ export const ClientDetail = () => {
   return (
     <div className={styles.detail}>
       <div className={styles.breadcrumb}>
-        <Link to="/admin">Panel Admin</Link>
+        <Link to="/app/admin">Panel Admin</Link>
         <span className={styles.separator}>/</span>
-        <Link to="/admin/clients">Clientes</Link>
+        <Link to="/app/admin/clients">Clientes</Link>
         <span className={styles.separator}>/</span>
         <span>{client.name}</span>
       </div>
@@ -67,8 +67,8 @@ export const ClientDetail = () => {
           <div className={styles.infoGrid}>
             <div className={styles.infoItem}>
               <span className={styles.infoLabel}>Plan</span>
-              <span className={`${styles.planBadge} ${styles[`plan${sub.plan.charAt(0).toUpperCase() + sub.plan.slice(1)}`]}`}>
-                {sub.plan.charAt(0).toUpperCase() + sub.plan.slice(1)}
+              <span className={`${styles.planBadge} ${styles[`plan${sub.plan === 'premium' ? 'AI' : 'Normal'}`]}`}>
+                {sub.plan === 'premium' ? 'AI' : 'Normal'}
               </span>
             </div>
             <div className={styles.infoItem}>

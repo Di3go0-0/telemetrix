@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { ProtectedRoute } from '../Components/ProtectedRoute';
 import { RoleRedirect } from '../Components/RoleRedirect';
 
+import { Landing } from '../Pages/Landing';
 import { Login } from '../Pages/Login/Login';
 import { NotFound } from '../Pages/NotFound/NotFound';
 import { DashboardLayout } from '../Layouts/DashboardLayout/DashboardLayout';
@@ -22,11 +23,15 @@ import { AIReports } from '../Pages/FishFarm/AIReports';
 
 export const router = createBrowserRouter([
   {
+    path: '/',
+    element: <Landing />,
+  },
+  {
     path: '/login',
     element: <Login />,
   },
   {
-    path: '/',
+    path: '/app',
     element: (
       <ProtectedRoute>
         <DashboardLayout />

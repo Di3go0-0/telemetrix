@@ -7,7 +7,7 @@ import { StatCard } from '../../../Components/StatCard';
 import { ChartCard } from '../../../Components/ChartCard';
 import { DataTable } from '../../../Components/DataTable';
 import { mockClients, mockRevenueMetrics } from '../../../Data';
-import { formatCurrency, formatPercent } from '../../../Utils';
+import { formatCurrency, formatPercent, formatPlanName } from '../../../Utils';
 import type { Client } from '../../../Types';
 import styles from './AdminDashboard.module.css';
 
@@ -57,7 +57,7 @@ const columns = [
     header: 'Plan',
     render: (val: Client['plan']) => (
       <span className={`${styles.planBadge} ${planBadgeClass(val)}`}>
-        {val.charAt(0).toUpperCase() + val.slice(1)}
+        {formatPlanName(val)}
       </span>
     ),
   },
@@ -132,7 +132,7 @@ export const AdminDashboard = () => {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Revenue por Plan" subtitle="Normal / Premium">
+        <ChartCard title="Revenue por Plan" subtitle="Normal / AI">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={metrics.revenueByPlan}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
@@ -154,7 +154,7 @@ export const AdminDashboard = () => {
         <DataTable
           data={mockClients}
           columns={columns}
-          onRowClick={(client: Client) => navigate(`/admin/clients/${client.id}`)}
+          onRowClick={(client: Client) => navigate(`/app/admin/clients/${client.id}`)}
         />
       </div>
     </div>

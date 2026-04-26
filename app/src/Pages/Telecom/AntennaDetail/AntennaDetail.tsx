@@ -31,7 +31,7 @@ export const AntennaDetail = () => {
     return (
       <div className={styles.notFound}>
         <h2>Torre no encontrada</h2>
-        <Link to="/telecom">Volver al dashboard</Link>
+        <Link to="/app/telecom">Volver al dashboard</Link>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export const AntennaDetail = () => {
   return (
     <div className={styles.detail}>
       <div className={styles.breadcrumb}>
-        <Link to="/telecom">Telecom</Link>
+        <Link to="/app/telecom">Telecom</Link>
         <span>/</span>
         <span>{tower.name}</span>
       </div>

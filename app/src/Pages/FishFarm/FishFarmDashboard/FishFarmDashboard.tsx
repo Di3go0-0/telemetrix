@@ -88,7 +88,7 @@ export const FishFarmDashboard = () => {
             <Card key={pond.id}>
               <div
                 className={styles.pondCard}
-                onClick={() => navigate(`/fishfarm/pond/${pond.id}`)}
+                onClick={() => navigate(`/app/fishfarm/pond/${pond.id}`)}
               >
                 <div className={styles.pondHeader}>
                   <div>
@@ -167,7 +167,7 @@ export const FishFarmDashboard = () => {
 
       {isPremium && (
         <Card>
-          <div className={styles.premiumBanner} onClick={() => navigate('/fishfarm/ai-reports')}>
+          <div className={styles.premiumBanner} onClick={() => navigate('/app/fishfarm/ai-reports')}>
             <div>
               <h3 className={styles.premiumTitle}>Reportes AI Disponibles</h3>
               <p className={styles.premiumDesc}>Analisis inteligente de tu ultima crianza con recomendaciones personalizadas</p>
@@ -182,9 +182,9 @@ export const FishFarmDashboard = () => {
           <div className={styles.upgradeBanner}>
             <div>
               <h3 className={styles.upgradeTitle}>Desbloquea Reportes AI</h3>
-              <p className={styles.upgradeDesc}>Actualiza a Premium para obtener analisis con inteligencia artificial y recomendaciones de optimizacion</p>
+              <p className={styles.upgradeDesc}>Actualiza al plan AI para obtener analisis con inteligencia artificial y recomendaciones de optimizacion</p>
             </div>
-            <span className={styles.upgradeBadge}>Premium</span>
+            <span className={styles.upgradeBadge}>Plan AI</span>
           </div>
         </Card>
       )}

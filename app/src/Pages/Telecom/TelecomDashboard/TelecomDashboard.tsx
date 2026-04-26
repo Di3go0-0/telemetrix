@@ -49,7 +49,7 @@ export const TelecomDashboard = () => {
       <div className={styles.towersGrid}>
         {towers.map((tower) => (
           <Card key={tower.id}>
-            <div className={styles.towerCard} onClick={() => navigate(`/telecom/tower/${tower.id}`)}>
+            <div className={styles.towerCard} onClick={() => navigate(`/app/telecom/tower/${tower.id}`)}>
               <div className={styles.towerHeader}>
                 <div>
                   <h3 className={styles.towerName}>{tower.name}</h3>
