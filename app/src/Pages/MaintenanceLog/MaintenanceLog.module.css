@@ -1,0 +1,86 @@
+.page { display: flex; flex-direction: column; gap: var(--space-xl); }
+.headerRow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); }
+.pageTitle { font-size: var(--text-2xl); font-weight: 700; }
+.subtitle { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+.statsGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+.clickable { cursor: pointer; }
+
+/* Admin filters */
+.adminFilters { display: flex; gap: var(--space-xl); align-items: center; flex-wrap: wrap; }
+.filterGroup { display: flex; align-items: center; gap: var(--space-sm); }
+.filterLabel { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 500; }
+.filterRow { display: flex; gap: var(--space-xs); }
+.filterBtn { padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: transparent; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
+.filterBtn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.filterActive { background: var(--color-accent-bg); border-color: var(--color-accent); color: var(--color-accent); font-weight: 600; }
+.filterSelect { padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); font-size: var(--text-sm); min-width: 200px; }
+
+/* Current month summary */
+.opTitle { font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-md); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-border-light); }
+.currentMonth { display: flex; flex-direction: column; gap: var(--space-sm); }
+.cmItem { display: flex; justify-content: space-between; align-items: center; padding: var(--space-xs) 0; }
+.cmLabel { font-size: var(--text-sm); color: var(--color-text-muted); }
+.cmValue { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-primary); }
+.cmTotal { padding-top: var(--space-sm); border-top: 1px solid var(--color-border); }
+.cmTotal strong { font-size: var(--text-lg); color: var(--color-accent); }
+
+/* Tabs */
+.tabRow { display: flex; align-items: center; gap: var(--space-sm); }
+.tabBtn { padding: var(--space-xs) var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: transparent; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
+.tabBtn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.tabActive { background: var(--color-accent-bg); border-color: var(--color-accent); color: var(--color-accent); font-weight: 600; }
+.monthSelect { margin-left: auto; padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); font-size: var(--text-sm); }
+
+/* Invoice cards */
+.invoiceList { display: flex; flex-direction: column; gap: var(--space-sm); }
+.invoiceCard { cursor: pointer; display: flex; flex-direction: column; gap: var(--space-sm); }
+.invoiceHeader { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+.invoiceHeader > div { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.invoiceMonth { font-size: var(--text-sm); font-weight: 700; color: var(--color-text-primary); }
+.invoiceClient { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-secondary); }
+.typeBadge { padding: 2px var(--space-sm); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; }
+.typePlatform { background: var(--color-info-bg); color: var(--color-info); }
+.typeMtto { background: var(--color-warning-bg); color: var(--color-warning); }
+.invoiceItems { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.invoiceItemTag { padding: 2px var(--space-sm); background: var(--color-bg-tertiary); border-radius: var(--radius-sm); font-size: var(--text-xs); color: var(--color-text-muted); }
+.invoiceFooter { display: flex; justify-content: space-between; align-items: center; }
+.invoiceDue { font-size: var(--text-xs); color: var(--color-text-muted); }
+.invoiceTotal { font-size: var(--text-base); font-weight: 700; color: var(--color-text-primary); }
+
+.stBadge { padding: 2px var(--space-sm); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 600; }
+.st-completed { background: var(--color-success-bg); color: var(--color-success); }
+.st-invoiced { background: var(--color-warning-bg); color: var(--color-warning); }
+.st-paid { background: var(--color-info-bg); color: var(--color-info); }
+
+/* Invoice detail */
+.invoiceDetailHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); }
+.invoiceDetailMeta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.invoiceTable { width: 100%; border-collapse: collapse; margin-bottom: var(--space-lg); font-size: var(--text-sm); }
+.invoiceTable th { text-align: left; padding: var(--space-sm); border-bottom: 2px solid var(--color-border); color: var(--color-text-muted); font-weight: 600; font-size: var(--text-xs); text-transform: uppercase; }
+.invoiceTable td { padding: var(--space-sm); border-bottom: 1px solid var(--color-border-light); color: var(--color-text-primary); }
+.invoiceTable tfoot td { border-bottom: none; padding-top: var(--space-md); border-top: 2px solid var(--color-border); }
+.invoiceDetailInfo { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-lg); }
+.detailRow { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+/* Modal */
+.modalOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 200; padding: var(--space-md); }
+.modal { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-xl); max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+.modalTitle { font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-sm); }
+.modalTotal { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md); background: var(--color-accent-bg); border-radius: var(--radius-md); margin-bottom: var(--space-lg); font-size: var(--text-sm); color: var(--color-accent); }
+.modalTotal strong { font-size: var(--text-lg); }
+.modalActions { display: flex; gap: var(--space-sm); justify-content: flex-end; margin-top: var(--space-md); }
+.emptyState { text-align: center; padding: var(--space-lg); color: var(--color-text-muted); font-size: var(--text-sm); }
+.subsectionTitle { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-sm); margin-top: var(--space-sm); }
+
+.breakdownList { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.breakdownRow { display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) var(--space-md); background: var(--color-bg-tertiary); border-radius: var(--radius-md); cursor: pointer; }
+.breakdownRow:hover { background: var(--color-surface-hover); }
+.breakdownInfo { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.breakdownName { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-primary); }
+.breakdownMeta { font-size: var(--text-xs); color: var(--color-text-muted); }
+.breakdownValue { font-size: var(--text-sm); font-weight: 700; color: var(--color-text-primary); white-space: nowrap; margin-left: var(--space-md); }
+.costTotal { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md); background: var(--color-accent-bg); border-radius: var(--radius-md); margin-bottom: var(--space-md); font-size: var(--text-sm); color: var(--color-accent); }
+.costTotal strong { font-size: var(--text-lg); }
+
+@media (max-width: 1024px) { .statsGrid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .statsGrid { grid-template-columns: 1fr; } }
