@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { Card } from '../../../Components/Card';
 import { Button } from '../../../Components/Button';
-import { mockClients } from '../../../Data';
+import { TelecomPreview } from '../../../Components/MonitorPreview';
+import { FishFarmPreview } from '../../../Components/MonitorPreview';
+import { mockClients, mockTelecomTowers, mockFishFarm } from '../../../Data';
 import { formatCurrency, formatDate } from '../../../Utils';
 import styles from './ClientDetail.module.css';
 
@@ -117,6 +119,16 @@ export const ClientDetail = () => {
             Cancelar Suscripcion
           </Button>
         </div>
+      </Card>
+
+      <Card>
+        <h3 className={styles.cardTitle}>Monitoreo en Tiempo Real</h3>
+        {client.type === 'telecom' && mockTelecomTowers.map((tower) => (
+          <TelecomPreview key={tower.id} tower={tower} />
+        ))}
+        {client.type === 'fishfarm' && (
+          <FishFarmPreview farm={mockFishFarm} />
+        )}
       </Card>
 
       {showModal && (
