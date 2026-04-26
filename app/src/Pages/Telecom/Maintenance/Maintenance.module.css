@@ -53,6 +53,16 @@
   color: var(--color-accent-text);
 }
 
+.categoryBadge {
+  display: inline-flex;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+}
+
 .typeBadge {
   display: inline-flex;
   padding: 2px var(--space-sm);

@@ -68,7 +68,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'telecom/antenna/:id',
+        path: 'telecom/tower/:id',
         element: (
           <ProtectedRoute allowedRoles={['telecom']}>
             <AntennaDetail />

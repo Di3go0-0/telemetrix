@@ -26,6 +26,15 @@ const statusBadgeClass = (status: string) => {
   return map[status] ?? '';
 };
 
+const categoryLabels: Record<string, string> = {
+  ambiente: 'Ambiente',
+  energia: 'Energia',
+  estructura: 'Estructura',
+  seguridad: 'Seguridad',
+  equipos: 'Equipos',
+  general: 'General',
+};
+
 const statusLabels: Record<string, string> = {
   scheduled: 'Programado',
   'in-progress': 'En progreso',
@@ -41,13 +50,16 @@ const typeLabels: Record<string, string> = {
 
 const columns = [
   {
-    key: 'antennaName' as const,
-    header: 'Antena',
+    key: 'towerName' as const,
+    header: 'Torre / Sitio',
     sortable: true,
   },
   {
-    key: 'siteName' as const,
-    header: 'Sitio',
+    key: 'category' as const,
+    header: 'Categoria',
+    render: (val: MaintenanceEvent['category']) => (
+      <span className={styles.categoryBadge}>{categoryLabels[val] ?? val}</span>
+    ),
   },
   {
     key: 'type' as const,
