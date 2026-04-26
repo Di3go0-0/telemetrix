@@ -10,3 +10,4 @@ export * from './DataTable';
 export * from './ChartCard';
 export * from './StatusIndicator';
 export * from './AlertBadge';
+export * from './Skeleton';
