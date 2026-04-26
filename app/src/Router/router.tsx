@@ -15,9 +15,7 @@ import { Maintenance } from '../Pages/Telecom/Maintenance';
 
 import { FishFarmDashboard } from '../Pages/FishFarm/FishFarmDashboard';
 import { PondDetail } from '../Pages/FishFarm/PondDetail';
-
-// Placeholder - will be replaced in ai-reports stage
-const AIReports = () => <div><h2>AI Reports</h2><p>Coming soon...</p></div>;
+import { AIReports } from '../Pages/FishFarm/AIReports';
 
 export const router = createBrowserRouter([
   {
