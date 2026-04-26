@@ -1,4 +1,83 @@
-import type { Client, RevenueMetrics } from '../Types';
+import type { Client, RevenueMetrics, Technician, WorkOrder } from '../Types';
+import { calculateMonthlyPrice } from './pricing';
+
+export const mockTechnicians: Technician[] = [
+  { id: 'tech-001', name: 'Carlos Ramirez', zone: 'Region Norte', phone: '+57 310 555 1234', speciality: 'Telecomunicaciones' },
+  { id: 'tech-002', name: 'Laura Mendoza', zone: 'Region Sur', phone: '+57 315 555 5678', speciality: 'Telecomunicaciones' },
+  { id: 'tech-003', name: 'Andres Gutierrez', zone: 'Region de los Lagos', phone: '+57 320 555 9012', speciality: 'Piscifactorias' },
+  { id: 'tech-004', name: 'Maria Fernanda Lopez', zone: 'Region Costa', phone: '+57 318 555 3456', speciality: 'Piscifactorias' },
+];
+
+export const mockSensorHealth = {
+  totalSensors: 47,
+  activeSensors: 43,
+  lowBattery: 3,
+  needsMaintenance: 5,
+  nextMaintenanceDate: '2026-04-30',
+  sensorsByClient: [
+    { clientName: 'TowerLink Corp', status: 'churning', sensorsWithIssues: 4 },
+    { clientName: 'SignalWave S.A.', status: 'inactive', sensorsWithIssues: 6 },
+  ],
+};
+
+export const mockWorkOrders: WorkOrder[] = [
+  {
+    id: 'wo-001', type: 'installation', status: 'pending', priority: 'high',
+    title: 'Instalacion de sensores ambientales',
+    description: 'Instalar 4 sensores de temperatura, humedad y humo en nuevo shelter',
+    clientName: 'TelcoNorte S.A.', siteName: 'Torre Cerro Alto', siteLocation: 'Cerro Alto, Km 12 via Norte',
+    siteType: 'telecom', scheduledDate: '2026-04-28', assignedTechnicianId: 'tech-001',
+  },
+  {
+    id: 'wo-002', type: 'maintenance', status: 'in-progress', priority: 'medium',
+    title: 'Calibracion trimestral de sensores',
+    description: 'Calibrar sensores de O2, pH y temperatura en todos los estanques',
+    clientName: 'AquaSur Piscifactorias', siteName: 'Centro Acuicola', siteLocation: 'Region de los Lagos',
+    siteType: 'fishfarm', scheduledDate: '2026-04-26', assignedTechnicianId: 'tech-003',
+  },
+  {
+    id: 'wo-003', type: 'repair', status: 'pending', priority: 'high',
+    title: 'Reemplazo sensor de bateria',
+    description: 'Sensor UPS reporta lecturas erraticas - reemplazar unidad',
+    clientName: 'TelcoNorte S.A.', siteName: 'Torre Cerro Alto', siteLocation: 'Cerro Alto, Km 12 via Norte',
+    siteType: 'telecom', scheduledDate: '2026-04-27', assignedTechnicianId: 'tech-001',
+  },
+  {
+    id: 'wo-004', type: 'installation', status: 'completed', priority: 'low',
+    title: 'Instalacion sensor de turbidez',
+    description: 'Nuevo sensor de turbidez para Estanque Echo',
+    clientName: 'AquaSur Piscifactorias', siteName: 'Estanque Echo', siteLocation: 'Region de los Lagos - Estanque Echo',
+    siteType: 'fishfarm', scheduledDate: '2026-04-22', assignedTechnicianId: 'tech-003',
+  },
+  {
+    id: 'wo-005', type: 'maintenance', status: 'pending', priority: 'medium',
+    title: 'Revision de sensores de seguridad',
+    description: 'Verificar funcionamiento de sensores de puerta, movimiento y cable',
+    clientName: 'RedSur Telecomunicaciones', siteName: 'Estacion Base Puerto Costa', siteLocation: 'Puerto Costa, Av. Marina 450',
+    siteType: 'telecom', scheduledDate: '2026-04-29', assignedTechnicianId: 'tech-002',
+  },
+  {
+    id: 'wo-006', type: 'repair', status: 'pending', priority: 'high',
+    title: 'Reparar sensor de oxigeno',
+    description: 'Sensor O2 en Estanque Bravo reporta valores inconsistentes',
+    clientName: 'OceanFresh Premium', siteName: 'Estanque Bravo', siteLocation: 'Region de los Lagos - Estanque Bravo',
+    siteType: 'fishfarm', scheduledDate: '2026-04-27', assignedTechnicianId: 'tech-004',
+  },
+  {
+    id: 'wo-007', type: 'installation', status: 'pending', priority: 'medium',
+    title: 'Instalacion de sensores estructurales',
+    description: 'Instalar acelerometro y sensor de inclinacion en nueva torre',
+    clientName: 'Conecta Mobile', siteName: 'Torre Norte 3', siteLocation: 'Km 8 Autopista Norte',
+    siteType: 'telecom', scheduledDate: '2026-04-30', assignedTechnicianId: 'tech-001',
+  },
+  {
+    id: 'wo-008', type: 'maintenance', status: 'in-progress', priority: 'low',
+    title: 'Actualizacion firmware sensores',
+    description: 'Actualizar firmware de sensores de energia a v2.4.1',
+    clientName: 'RedSur Telecomunicaciones', siteName: 'Estacion Base Puerto Costa', siteLocation: 'Puerto Costa, Av. Marina 450',
+    siteType: 'telecom', scheduledDate: '2026-04-26', assignedTechnicianId: 'tech-002',
+  },
+];
 
 export const mockClients: Client[] = [
   {
@@ -13,12 +92,13 @@ export const mockClients: Client[] = [
       type: 'telecom',
       startDate: '2025-06-01',
       endDate: '2026-06-01',
-      monthlyPrice: 3800000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'ops@telconorte.com',
-    revenue: 45600000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'plus', aiAddon: false, sites: 4,
   },
   {
     id: 'cli-002',
@@ -32,12 +112,13 @@ export const mockClients: Client[] = [
       type: 'fishfarm',
       startDate: '2025-09-15',
       endDate: '2026-09-15',
-      monthlyPrice: 3800000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'admin@aquasur.co',
-    revenue: 45600000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'basic', aiAddon: false, sites: 5,
   },
   {
     id: 'cli-003',
@@ -51,12 +132,13 @@ export const mockClients: Client[] = [
       type: 'fishfarm',
       startDate: '2025-03-01',
       endDate: '2026-03-01',
-      monthlyPrice: 4500000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'tech@oceanfresh.com',
-    revenue: 54000000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'plus', aiAddon: true, sites: 3,
   },
   {
     id: 'cli-004',
@@ -70,12 +152,13 @@ export const mockClients: Client[] = [
       type: 'telecom',
       startDate: '2025-01-10',
       endDate: '2026-01-10',
-      monthlyPrice: 4500000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'infra@redsur.net',
-    revenue: 54000000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'plus', aiAddon: true, sites: 2,
   },
   {
     id: 'cli-005',
@@ -89,12 +172,13 @@ export const mockClients: Client[] = [
       type: 'telecom',
       startDate: '2025-11-01',
       endDate: '2026-11-01',
-      monthlyPrice: 3800000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'soporte@conectamobile.com',
-    revenue: 45600000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'plus', aiAddon: false, sites: 3,
   },
   {
     id: 'cli-006',
@@ -108,12 +192,13 @@ export const mockClients: Client[] = [
       type: 'fishfarm',
       startDate: '2025-07-20',
       endDate: '2026-07-20',
-      monthlyPrice: 3800000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'operaciones@pacificfish.co',
-    revenue: 45600000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'basic', aiAddon: false, sites: 4,
   },
   {
     id: 'cli-007',
@@ -127,12 +212,13 @@ export const mockClients: Client[] = [
       type: 'telecom',
       startDate: '2025-04-15',
       endDate: '2026-04-15',
-      monthlyPrice: 3800000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'noc@towerlink.com',
-    revenue: 45600000,
+    revenue: 0, // recalculado abajo
     status: 'churning',
+    tier: 'basic', aiAddon: false, sites: 2,
   },
   {
     id: 'cli-008',
@@ -146,12 +232,13 @@ export const mockClients: Client[] = [
       type: 'fishfarm',
       startDate: '2025-08-01',
       endDate: '2026-08-01',
-      monthlyPrice: 4500000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'active',
     },
     contactEmail: 'cto@marverde.com',
-    revenue: 54000000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'plus', aiAddon: true, sites: 4,
   },
   {
     id: 'cli-009',
@@ -165,12 +252,13 @@ export const mockClients: Client[] = [
       type: 'telecom',
       startDate: '2025-02-01',
       endDate: '2026-02-01',
-      monthlyPrice: 3800000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'expired',
     },
     contactEmail: 'admin@signalwave.net',
-    revenue: 45600000,
+    revenue: 0, // recalculado abajo
     status: 'inactive',
+    tier: 'basic', aiAddon: false, sites: 3,
   },
   {
     id: 'cli-010',
@@ -184,46 +272,51 @@ export const mockClients: Client[] = [
       type: 'fishfarm',
       startDate: '2026-01-10',
       endDate: '2027-01-10',
-      monthlyPrice: 4500000,
+      monthlyPrice: 0, // recalculado abajo
       status: 'trial',
     },
     contactEmail: 'info@biomarsolutions.com',
-    revenue: 13500000,
+    revenue: 0, // recalculado abajo
     status: 'active',
+    tier: 'basic', aiAddon: true, sites: 2,
   },
 ];
 
-// MRR = 5 normal(3.8M) + 4 AI(4.5M) = 19M + 18M = 37M (excluye SignalWave expired)
-// ARR = 37M * 12 = 444M
-// Telecom MRR: TelcoNorte(3.8) + RedSur(4.5) + Conecta(3.8) + TowerLink(3.8) = 15.9M
-// Fishfarm MRR: AquaSur(3.8) + OceanFresh(4.5) + PacificFish(3.8) + MarVerde(4.5) + BioMar(4.5) = 21.1M
-// Churn: 1 inactive (SignalWave) de 10 totales historicos = 10% pero en el ultimo trimestre = ~3.3%
+// Recalcular precios de cada cliente segun pricing.json
+mockClients.forEach((c) => {
+  const monthly = calculateMonthlyPrice(c.tier, c.sites, c.aiAddon);
+  c.subscription.monthlyPrice = monthly;
+  c.revenue = monthly * 12;
+});
+
+// Revenue calculado dinamicamente desde clientes y pricing
+const activeForRevenue = mockClients.filter((c) => c.status !== 'inactive');
+const computedMRR = activeForRevenue.reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
+const telecomMRR = activeForRevenue.filter((c) => c.type === 'telecom').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
+const fishfarmMRR = activeForRevenue.filter((c) => c.type === 'fishfarm').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
+const basicMRR = activeForRevenue.filter((c) => c.tier === 'basic').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
+const plusMRR = activeForRevenue.filter((c) => c.tier === 'plus').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
+
+// Historial con tendencia creciente pero con altibajos realistas
+const revenueVariations = [0.30, 0.38, 0.45, 0.52, 0.48, 0.55, 0.63, 0.58, 0.72, 0.68, 0.85, 1.0];
+const revenueHistory = revenueVariations.map((factor, i) => {
+  const d = new Date('2025-05-01');
+  d.setMonth(d.getMonth() + i);
+  return { timestamp: d.toISOString().slice(0, 7), value: Math.round(computedMRR * factor) };
+});
 
 export const mockRevenueMetrics: RevenueMetrics = {
-  totalMRR: 37000000,
-  totalARR: 444000000,
+  totalMRR: computedMRR,
+  totalARR: computedMRR * 12,
   churnRate: 3.3,
   newClientsThisMonth: 1,
-  revenueHistory: [
-    { timestamp: '2025-05', value: 8300000 },
-    { timestamp: '2025-06', value: 12100000 },
-    { timestamp: '2025-07', value: 15900000 },
-    { timestamp: '2025-08', value: 20400000 },
-    { timestamp: '2025-09', value: 24200000 },
-    { timestamp: '2025-10', value: 24200000 },
-    { timestamp: '2025-11', value: 28000000 },
-    { timestamp: '2025-12', value: 28000000 },
-    { timestamp: '2026-01', value: 37000000 },
-    { timestamp: '2026-02', value: 33200000 },
-    { timestamp: '2026-03', value: 37000000 },
-    { timestamp: '2026-04', value: 37000000 },
-  ],
+  revenueHistory,
   revenueByType: [
-    { type: 'Telecomunicaciones', amount: 15900000 },
-    { type: 'Piscifactorias', amount: 21100000 },
+    { type: 'Telecomunicaciones', amount: telecomMRR },
+    { type: 'Piscifactorias', amount: fishfarmMRR },
   ],
   revenueByPlan: [
-    { plan: 'Normal', amount: 19000000 },
-    { plan: 'AI', amount: 18000000 },
+    { plan: 'Basico', amount: basicMRR },
+    { plan: 'Plus', amount: plusMRR },
   ],
 };

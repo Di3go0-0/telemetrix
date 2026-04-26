@@ -7,6 +7,7 @@ const roleRoutes: Record<UserRole, string> = {
   telecom: '/app/telecom',
   'fishfarm-normal': '/app/fishfarm',
   'fishfarm-premium': '/app/fishfarm',
+  technician: '/app/technician',
 };
 
 export const RoleRedirect = () => {

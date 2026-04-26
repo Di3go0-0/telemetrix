@@ -22,6 +22,9 @@ const farmAlerts: Alert[] = [
     severity: 'critical',
     timestamp: '2026-04-25T07:45:00',
     acknowledged: false,
+    deviceName: 'Sensor O2 Estanque Bravo',
+    deviceLocation: 'Region de los Lagos - Estanque Bravo',
+    assignedTechnician: 'Andres Gutierrez',
   },
   {
     id: 'alt-f02',
@@ -30,6 +33,9 @@ const farmAlerts: Alert[] = [
     severity: 'warning',
     timestamp: '2026-04-25T10:20:00',
     acknowledged: false,
+    deviceName: 'Sensor Temp. Estanque Delta',
+    deviceLocation: 'Region de los Lagos - Estanque Delta',
+    assignedTechnician: 'Maria Fernanda Lopez',
   },
   {
     id: 'alt-f03',
@@ -38,6 +44,9 @@ const farmAlerts: Alert[] = [
     severity: 'warning',
     timestamp: '2026-04-24T16:30:00',
     acknowledged: true,
+    deviceName: 'Sensor pH Estanque Charlie',
+    deviceLocation: 'Region de los Lagos - Estanque Charlie',
+    assignedTechnician: 'Andres Gutierrez',
   },
   {
     id: 'alt-f04',
@@ -46,6 +55,9 @@ const farmAlerts: Alert[] = [
     severity: 'info',
     timestamp: '2026-04-24T09:00:00',
     acknowledged: true,
+    deviceName: 'Todos los sensores',
+    deviceLocation: 'Region de los Lagos - Centro Acuicola',
+    assignedTechnician: 'Andres Gutierrez',
   },
   {
     id: 'alt-f05',
@@ -54,6 +66,9 @@ const farmAlerts: Alert[] = [
     severity: 'warning',
     timestamp: '2026-04-23T14:10:00',
     acknowledged: false,
+    deviceName: 'Sensor Turbidez Estanque Echo',
+    deviceLocation: 'Region de los Lagos - Estanque Echo',
+    assignedTechnician: 'Maria Fernanda Lopez',
   },
 ];
 

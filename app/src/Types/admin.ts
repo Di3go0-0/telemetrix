@@ -9,6 +9,9 @@ export interface Client {
   contactEmail: string;
   revenue: number;
   status: 'active' | 'churning' | 'inactive';
+  tier: 'basic' | 'plus';
+  aiAddon: boolean;
+  sites: number;
 }
 
 export interface RevenueMetrics {

@@ -16,18 +16,18 @@ const gen = (days: number, base: number, variance: number): TimeSeriesPoint[] =>
 };
 
 const alerts1: Alert[] = [
-  { id: 'at-01', title: 'Temperatura elevada en rack', message: 'Temperatura interna alcanza 42°C en shelter - umbral maximo 45°C', severity: 'warning', timestamp: '2026-04-25T08:30:00', acknowledged: false },
-  { id: 'at-02', title: 'Bateria baja', message: 'Nivel de bateria al 18% - generador de respaldo activado', severity: 'critical', timestamp: '2026-04-25T06:15:00', acknowledged: false },
-  { id: 'at-03', title: 'Vibracion anormal detectada', message: 'Acelerometro registra 4.2 mm/s - viento fuerte en la zona', severity: 'warning', timestamp: '2026-04-24T22:10:00', acknowledged: true },
-  { id: 'at-04', title: 'Acceso no programado', message: 'Puerta del shelter abierta a las 03:45 sin registro de visita', severity: 'critical', timestamp: '2026-04-24T03:45:00', acknowledged: false },
-  { id: 'at-05', title: 'Mantenimiento preventivo', message: 'Revision trimestral de torre programada para el 28 de abril', severity: 'info', timestamp: '2026-04-23T09:00:00', acknowledged: true },
+  { id: 'at-01', title: 'Temperatura elevada en rack', message: 'Temperatura interna alcanza 42��C en shelter - umbral maximo 45°C', severity: 'warning', timestamp: '2026-04-25T08:30:00', acknowledged: false, deviceName: 'Sensor Temp. Rack A', deviceLocation: 'Cerro Alto, Km 12 via Norte', assignedTechnician: 'Carlos Ramirez' },
+  { id: 'at-02', title: 'Bateria baja', message: 'Nivel de bateria al 18% - generador de respaldo activado', severity: 'critical', timestamp: '2026-04-25T06:15:00', acknowledged: false, deviceName: 'UPS Principal Torre-001', deviceLocation: 'Cerro Alto, Km 12 via Norte', assignedTechnician: 'Carlos Ramirez' },
+  { id: 'at-03', title: 'Vibracion anormal detectada', message: 'Acelerometro registra 4.2 mm/s - viento fuerte en la zona', severity: 'warning', timestamp: '2026-04-24T22:10:00', acknowledged: true, deviceName: 'Acelerometro Estructural', deviceLocation: 'Cerro Alto, Km 12 via Norte', assignedTechnician: 'Carlos Ramirez' },
+  { id: 'at-04', title: 'Acceso no programado', message: 'Puerta del shelter abierta a las 03:45 sin registro de visita', severity: 'critical', timestamp: '2026-04-24T03:45:00', acknowledged: false, deviceName: 'Sensor Puerta Shelter', deviceLocation: 'Cerro Alto, Km 12 via Norte', assignedTechnician: 'Laura Mendoza' },
+  { id: 'at-05', title: 'Mantenimiento preventivo', message: 'Revision trimestral de torre programada para el 28 de abril', severity: 'info', timestamp: '2026-04-23T09:00:00', acknowledged: true, deviceName: 'Torre Cerro Alto', deviceLocation: 'Cerro Alto, Km 12 via Norte', assignedTechnician: 'Carlos Ramirez' },
 ];
 
 const alerts2: Alert[] = [
-  { id: 'at-06', title: 'Falla electrica detectada', message: 'Corte de energia comercial - UPS activo, bateria al 95%', severity: 'warning', timestamp: '2026-04-25T10:20:00', acknowledged: false },
-  { id: 'at-07', title: 'Humedad alta', message: 'Humedad relativa al 88% dentro del shelter - verificar deshumidificador', severity: 'warning', timestamp: '2026-04-25T07:00:00', acknowledged: false },
-  { id: 'at-08', title: 'Enlace degradado', message: 'Latencia de enlace principal sube a 45ms - perdida de paquetes 2.1%', severity: 'warning', timestamp: '2026-04-24T16:30:00', acknowledged: true },
-  { id: 'at-09', title: 'Combustible bajo', message: 'Nivel de combustible del generador al 22% - programar recarga', severity: 'warning', timestamp: '2026-04-24T11:00:00', acknowledged: false },
+  { id: 'at-06', title: 'Falla electrica detectada', message: 'Corte de energia comercial - UPS activo, bateria al 95%', severity: 'warning', timestamp: '2026-04-25T10:20:00', acknowledged: false, deviceName: 'Medidor Energia AC', deviceLocation: 'Puerto Costa, Av. Marina 450', assignedTechnician: 'Laura Mendoza' },
+  { id: 'at-07', title: 'Humedad alta', message: 'Humedad relativa al 88% dentro del shelter - verificar deshumidificador', severity: 'warning', timestamp: '2026-04-25T07:00:00', acknowledged: false, deviceName: 'Sensor Humedad Shelter', deviceLocation: 'Puerto Costa, Av. Marina 450', assignedTechnician: 'Laura Mendoza' },
+  { id: 'at-08', title: 'Enlace degradado', message: 'Latencia de enlace principal sube a 45ms - perdida de paquetes 2.1%', severity: 'warning', timestamp: '2026-04-24T16:30:00', acknowledged: true, deviceName: 'Router Principal EB-002', deviceLocation: 'Puerto Costa, Av. Marina 450', assignedTechnician: 'Laura Mendoza' },
+  { id: 'at-09', title: 'Combustible bajo', message: 'Nivel de combustible del generador al 22% - programar recarga', severity: 'warning', timestamp: '2026-04-24T11:00:00', acknowledged: false, deviceName: 'Sensor Nivel Combustible', deviceLocation: 'Puerto Costa, Av. Marina 450', assignedTechnician: 'Laura Mendoza' },
 ];
 
 export const mockTelecomTowers: TelecomTower[] = [
