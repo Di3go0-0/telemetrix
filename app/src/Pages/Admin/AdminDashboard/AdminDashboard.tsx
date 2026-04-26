@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -7,6 +8,7 @@ import { StatCard } from '../../../Components/StatCard';
 import { ChartCard } from '../../../Components/ChartCard';
 import { DataTable } from '../../../Components/DataTable';
 import { ExportButton } from '../../../Components/ExportButton';
+import { Button } from '../../../Components/Button';
 import { mockClients, mockRevenueMetrics } from '../../../Data';
 import { formatCurrency, formatPercent, formatPlanName } from '../../../Utils';
 import type { Client } from '../../../Types';
@@ -82,10 +84,27 @@ const columns = [
   },
 ];
 
+type DetailType = 'mrr' | 'arr' | 'clients' | 'churn' | null;
+
 export const AdminDashboard = () => {
   const navigate = useNavigate();
   const metrics = mockRevenueMetrics;
   const activeClients = mockClients.filter((c) => c.status === 'active').length;
+  const [detail, setDetail] = useState<DetailType>(null);
+
+  const clientBreakdown = mockClients
+    .filter((c) => c.status !== 'inactive')
+    .map((c) => ({
+      name: c.name,
+      type: c.type === 'telecom' ? 'Telecom' : 'Piscifactoria',
+      plan: formatPlanName(c.plan),
+      monthly: c.subscription.monthlyPrice,
+      annual: c.subscription.monthlyPrice * 12,
+      status: c.subscription.status,
+    }));
+
+  const totalMonthly = clientBreakdown.reduce((s, c) => s + c.monthly, 0);
+  const totalAnnual = clientBreakdown.reduce((s, c) => s + c.annual, 0);
 
   return (
     <div className={styles.dashboard}>
@@ -98,10 +117,18 @@ export const AdminDashboard = () => {
       </div>
 
       <div className={styles.statsGrid}>
-        <StatCard title="MRR" value={formatCurrency(metrics.totalMRR)} change={8.5} variant="default" />
-        <StatCard title="ARR" value={formatCurrency(metrics.totalARR)} change={12.3} variant="default" />
-        <StatCard title="Clientes Activos" value={activeClients} change={5.0} variant="success" />
-        <StatCard title="Tasa de Churn" value={formatPercent(metrics.churnRate)} change={-1.2} variant="danger" />
+        <div onClick={() => setDetail('mrr')} className={styles.clickable}>
+          <StatCard title="MRR" value={formatCurrency(metrics.totalMRR)} change={8.5} variant="default" />
+        </div>
+        <div onClick={() => setDetail('arr')} className={styles.clickable}>
+          <StatCard title="ARR" value={formatCurrency(metrics.totalARR)} change={12.3} variant="default" />
+        </div>
+        <div onClick={() => setDetail('clients')} className={styles.clickable}>
+          <StatCard title="Clientes Activos" value={activeClients} change={5.0} variant="success" />
+        </div>
+        <div onClick={() => setDetail('churn')} className={styles.clickable}>
+          <StatCard title="Tasa de Churn" value={formatPercent(metrics.churnRate)} change={-1.2} variant="danger" />
+        </div>
       </div>
 
       <div className={styles.chartsGrid}>
@@ -164,6 +191,108 @@ export const AdminDashboard = () => {
           onRowClick={(client: Client) => navigate(`/app/admin/clients/${client.id}`)}
         />
       </div>
+
+      {detail && (
+        <div className={styles.modalOverlay} onClick={() => setDetail(null)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+
+            {detail === 'mrr' && (
+              <>
+                <h3 className={styles.modalTitle}>MRR - Ingreso Mensual Recurrente</h3>
+                <p className={styles.modalSubtitle}>Desglose por cliente activo</p>
+                <div className={styles.modalTotal}>
+                  <span>Total MRR</span>
+                  <strong>{formatCurrency(totalMonthly)}</strong>
+                </div>
+                <div className={styles.breakdownList}>
+                  {clientBreakdown.map((c) => (
+                    <div key={c.name} className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{c.name}</span>
+                        <span className={styles.breakdownMeta}>{c.type} - {c.plan}</span>
+                      </div>
+                      <span className={styles.breakdownValue}>{formatCurrency(c.monthly)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {detail === 'arr' && (
+              <>
+                <h3 className={styles.modalTitle}>ARR - Ingreso Anual Recurrente</h3>
+                <p className={styles.modalSubtitle}>Proyeccion anual por cliente activo</p>
+                <div className={styles.modalTotal}>
+                  <span>Total ARR</span>
+                  <strong>{formatCurrency(totalAnnual)}</strong>
+                </div>
+                <div className={styles.breakdownList}>
+                  {clientBreakdown.map((c) => (
+                    <div key={c.name} className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{c.name}</span>
+                        <span className={styles.breakdownMeta}>{c.type} - {c.plan}</span>
+                      </div>
+                      <span className={styles.breakdownValue}>{formatCurrency(c.annual)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {detail === 'clients' && (
+              <>
+                <h3 className={styles.modalTitle}>Clientes Activos</h3>
+                <p className={styles.modalSubtitle}>{activeClients} clientes con suscripcion activa</p>
+                <div className={styles.breakdownList}>
+                  {mockClients.map((c) => (
+                    <div key={c.id} className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{c.name}</span>
+                        <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatPlanName(c.plan)}</span>
+                      </div>
+                      <span className={`${styles.statusBadge} ${statusClass(c.status)}`}>
+                        {c.status === 'active' ? 'Activo' : c.status === 'churning' ? 'En riesgo' : 'Inactivo'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {detail === 'churn' && (
+              <>
+                <h3 className={styles.modalTitle}>Tasa de Churn</h3>
+                <p className={styles.modalSubtitle}>Clientes en riesgo o que han cancelado</p>
+                <div className={styles.modalTotal}>
+                  <span>Churn Rate</span>
+                  <strong>{formatPercent(metrics.churnRate)}</strong>
+                </div>
+                <div className={styles.breakdownList}>
+                  {mockClients.filter((c) => c.status === 'churning' || c.status === 'inactive').map((c) => (
+                    <div key={c.id} className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{c.name}</span>
+                        <span className={styles.breakdownMeta}>{formatCurrency(c.subscription.monthlyPrice)}/mes - {formatPlanName(c.plan)}</span>
+                      </div>
+                      <span className={`${styles.statusBadge} ${statusClass(c.status)}`}>
+                        {c.status === 'churning' ? 'En riesgo' : 'Inactivo'}
+                      </span>
+                    </div>
+                  ))}
+                  {mockClients.filter((c) => c.status === 'churning' || c.status === 'inactive').length === 0 && (
+                    <p className={styles.emptyState}>Sin clientes en riesgo</p>
+                  )}
+                </div>
+              </>
+            )}
+
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setDetail(null)}>Cerrar</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
