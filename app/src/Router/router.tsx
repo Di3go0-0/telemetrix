@@ -13,9 +13,10 @@ import { TelecomDashboard } from '../Pages/Telecom/TelecomDashboard';
 import { AntennaDetail } from '../Pages/Telecom/AntennaDetail';
 import { Maintenance } from '../Pages/Telecom/Maintenance';
 
-// Placeholder pages - will be replaced in later stages
-const FishFarmDashboard = () => <div><h2>Fish Farm Dashboard</h2><p>Coming soon...</p></div>;
-const PondDetail = () => <div><h2>Pond Detail</h2><p>Coming soon...</p></div>;
+import { FishFarmDashboard } from '../Pages/FishFarm/FishFarmDashboard';
+import { PondDetail } from '../Pages/FishFarm/PondDetail';
+
+// Placeholder - will be replaced in ai-reports stage
 const AIReports = () => <div><h2>AI Reports</h2><p>Coming soon...</p></div>;
 
 export const router = createBrowserRouter([
