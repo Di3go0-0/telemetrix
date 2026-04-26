@@ -31,8 +31,8 @@ export const Subscription = () => {
   const isNormal = sub.plan === 'normal';
   const isPremium = sub.plan === 'premium';
 
-  const premiumPrice = sub.type === 'telecom' ? 5200000 : 4500000;
-  const normalPrice = sub.type === 'telecom' ? 2800000 : 1500000;
+  const premiumPrice = 4500000;
+  const normalPrice = 3800000;
 
   return (
     <div className={styles.page}>
@@ -43,7 +43,7 @@ export const Subscription = () => {
           <div className={styles.planHeader}>
             <div>
               <span className={`${styles.planBadge} ${isPremium ? styles.planPremium : styles.planNormal}`}>
-                {sub.plan.charAt(0).toUpperCase() + sub.plan.slice(1)}
+                {sub.plan === 'premium' ? 'AI' : 'Normal'}
               </span>
               <h2 className={styles.planPrice}>{formatCurrency(sub.monthlyPrice)}<span className={styles.perMonth}>/mes</span></h2>
             </div>
@@ -101,11 +101,11 @@ export const Subscription = () => {
           {isNormal && (
             <div className={styles.upgradeCta}>
               <p className={styles.upgradeText}>
-                Actualiza a Premium por {formatCurrency(premiumPrice)}/mes
+                Actualiza a AI por {formatCurrency(premiumPrice)}/mes
                 {sub.type === 'fishfarm' ? ' y accede a reportes AI con recomendaciones' : ' y obtiene soporte 24/7 y alertas prioritarias'}
               </p>
               <Button variant="primary" onClick={() => setShowModal('upgrade')}>
-                Upgrade a Premium
+                Upgrade a AI
               </Button>
             </div>
           )}
@@ -117,7 +117,7 @@ export const Subscription = () => {
         <div className={styles.actions}>
           {isNormal && (
             <Button variant="primary" onClick={() => setShowModal('upgrade')}>
-              Upgrade a Premium
+              Upgrade a AI
             </Button>
           )}
           {isPremium && (
@@ -139,7 +139,7 @@ export const Subscription = () => {
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             {showModal === 'upgrade' && (
               <>
-                <h3 className={styles.modalTitle}>Upgrade a Premium</h3>
+                <h3 className={styles.modalTitle}>Upgrade a AI</h3>
                 <p className={styles.modalText}>
                   Tu nuevo plan tendra un costo de <strong>{formatCurrency(premiumPrice)}/mes</strong>.
                 </p>

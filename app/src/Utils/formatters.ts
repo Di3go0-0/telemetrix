@@ -15,6 +15,11 @@ export const formatPercent = (value: number): string => {
   return `${value.toFixed(1)}%`;
 };
 
+export const formatPlanName = (plan: string): string => {
+  const labels: Record<string, string> = { normal: 'Normal', premium: 'AI' };
+  return labels[plan] ?? plan;
+};
+
 export const formatDate = (dateStr: string): string => {
   return new Intl.DateTimeFormat('es-ES', {
     day: '2-digit',
