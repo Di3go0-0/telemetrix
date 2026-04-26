@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
 import { ThemeToggle } from '../../Components/ThemeToggle';
+import { Logo } from '../../Components/Logo';
+import { PRICING, INSTALLATION_INFO } from '../../Data';
 import { formatCurrency } from '../../Utils';
 import styles from './Landing.module.css';
 
@@ -39,7 +41,7 @@ export const Landing = () => {
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <div className={styles.brand}>
-            <span className={styles.logo}>T</span>
+            <span className={styles.logo}><Logo size={20} /></span>
             <span className={styles.brandName}>Telemetrix</span>
           </div>
           <div className={styles.headerRight}>
@@ -115,6 +117,32 @@ export const Landing = () => {
         </div>
       </section>
 
+      <section className={styles.validation}>
+        <div className={styles.sectionContent}>
+          <div className={styles.validationContent}>
+            <span className={styles.validationLabel}>Respaldado por</span>
+            <div className={styles.validationBadges}>
+              <div className={styles.validationBadge}>
+                <span className={styles.validationIcon}>🎓</span>
+                Universidad Tecnologica de Pereira (UTP)
+              </div>
+              <div className={styles.validationBadge}>
+                <span className={styles.validationIcon}>🔬</span>
+                Proyecto I+D+i
+              </div>
+              <div className={styles.validationBadge}>
+                <span className={styles.validationIcon}>✓</span>
+                Algoritmos AI validados academicamente
+              </div>
+              <div className={styles.validationBadge}>
+                <span className={styles.validationIcon}>📊</span>
+                Precision certificada
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className={styles.howItWorks}>
         <div className={styles.sectionContent}>
           <h2 className={styles.sectionTitle}>Como funciona</h2>
@@ -146,19 +174,19 @@ export const Landing = () => {
       <section className={styles.pricing} id="pricing">
         <div className={styles.sectionContent}>
           <h2 className={styles.sectionTitle}>Planes</h2>
-          <p className={styles.sectionSubtitle}>Precios mensuales de la plataforma. La instalacion de sensores se cotiza aparte segun tu infraestructura.</p>
+          <p className={styles.sectionSubtitle}>Precio por sitio/mes. Contrato anual. Instalacion de sensores: +{formatCurrency(INSTALLATION_INFO.perSite)}/sitio en {INSTALLATION_INFO.installments} cuotas (solo primer year).</p>
           <div className={styles.pricingGrid}>
             <div className={styles.pricingCard}>
-              <span className={styles.pricingPlan}>Normal</span>
+              <span className={styles.pricingPlan}>Basico</span>
               <div className={styles.pricingPrice}>
-                <span className={styles.priceFrom}>Desde</span>
-                <span className={styles.priceValue}>{formatCurrency(3800000)}</span>
-                <span className={styles.priceUnit}>/mes</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.basicPerSite)}</span>
+                <span className={styles.priceUnit}>/sitio/mes</span>
               </div>
               <ul className={styles.pricingFeatures}>
-                <li>Dashboard personalizado</li>
                 <li>Monitoreo en tiempo real 24/7</li>
                 <li>Alertas y notificaciones</li>
+                <li>Dashboard personalizado</li>
+                <li>Mantenimiento de sensores Telemetrix</li>
                 <li>Historial de datos 30 dias</li>
                 <li>Soporte por email</li>
               </ul>
@@ -166,47 +194,109 @@ export const Landing = () => {
             </div>
             <div className={`${styles.pricingCard} ${styles.pricingFeatured}`}>
               <span className={styles.pricingBadge}>Recomendado</span>
-              <span className={styles.pricingPlan}>AI</span>
+              <span className={styles.pricingPlan}>Plus</span>
               <div className={styles.pricingPrice}>
-                <span className={styles.priceFrom}>Desde</span>
-                <span className={styles.priceValue}>{formatCurrency(4500000)}</span>
-                <span className={styles.priceUnit}>/mes</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.plusPerSite)}</span>
+                <span className={styles.priceUnit}>/sitio/mes</span>
               </div>
               <ul className={styles.pricingFeatures}>
-                <li>Todo lo del plan Normal</li>
+                <li>Todo lo del plan Basico</li>
+                <li>Mantenimiento de instalaciones</li>
+                <li>Tecnicos para torres/estanques</li>
+                <li>Soporte prioritario 24/7</li>
+                <li>Reportes de mantenimiento</li>
+              </ul>
+              <Link to="/login" className={styles.pricingCtaFeatured}>Comenzar con Plus</Link>
+            </div>
+            <div className={styles.pricingCard}>
+              <span className={styles.pricingPlan}>Add-on AI</span>
+              <div className={styles.pricingPrice}>
+                <span className={styles.priceFrom}>+</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.aiAddonPerSite)}</span>
+                <span className={styles.priceUnit}>/sitio/mes</span>
+              </div>
+              <ul className={styles.pricingFeatures}>
+                <li>Compatible con Basico o Plus</li>
                 <li>Reportes AI mensuales</li>
                 <li>Predicciones inteligentes</li>
                 <li>Recomendaciones de optimizacion</li>
-                <li>Soporte prioritario 24/7</li>
-                <li>Monitoreo avanzado</li>
+                <li>Analisis de recursos</li>
               </ul>
-              <Link to="/login" className={styles.pricingCtaFeatured}>Comenzar con AI</Link>
+              <Link to="/login" className={styles.pricingCta}>Agregar AI</Link>
             </div>
-            <div className={styles.pricingCard}>
-              <span className={styles.pricingPlan}>Enterprise</span>
-              <div className={styles.pricingPrice}>
-                <span className={styles.priceValue}>A medida</span>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.testimonials}>
+        <div className={styles.sectionContent}>
+          <h2 className={styles.sectionTitle}>Empresas que confian en nosotros</h2>
+          <div className={styles.testimonialGrid}>
+            <div className={styles.testimonialCard}>
+              <p className={styles.testimonialText}>"Desde que implementamos Telemetrix, redujimos un 40% los costos de mantenimiento de nuestras torres. Las alertas en tiempo real nos salvaron de 3 cortes mayores."</p>
+              <div className={styles.testimonialAuthor}>
+                <span className={styles.testimonialName}>Alexander C.</span>
+                <span className={styles.testimonialRole}>Director de Operaciones, TelcoNorte S.A.</span>
               </div>
-              <ul className={styles.pricingFeatures}>
-                <li>Todo lo del plan Premium</li>
-                <li>Multiples sitios/sedes</li>
-                <li>Integracion con tus sistemas</li>
-                <li>SLA personalizado</li>
-                <li>Account manager dedicado</li>
-              </ul>
-              <Link to="/login" className={styles.pricingCta}>Contactanos</Link>
             </div>
+            <div className={styles.testimonialCard}>
+              <p className={styles.testimonialText}>"Los reportes AI nos ayudaron a optimizar la alimentacion y reducir la mortalidad en un 15%. El ROI se pago solo en 3 meses."</p>
+              <div className={styles.testimonialAuthor}>
+                <span className={styles.testimonialName}>Cristobal O.</span>
+                <span className={styles.testimonialRole}>Gerente, OceanFresh Premium</span>
+              </div>
+            </div>
+            <div className={styles.testimonialCard}>
+              <p className={styles.testimonialText}>"La plataforma es intuitiva y el equipo tecnico responde rapidisimo. Tenemos visibilidad total de nuestras 4 estaciones base."</p>
+              <div className={styles.testimonialAuthor}>
+                <span className={styles.testimonialName}>Laura M.</span>
+                <span className={styles.testimonialRole}>CTO, RedSur Telecomunicaciones</span>
+              </div>
+            </div>
+          </div>
+          <div className={styles.clientLogos}>
+            <span className={styles.clientLogo}>TelcoNorte</span>
+            <span className={styles.clientLogo}>OceanFresh</span>
+            <span className={styles.clientLogo}>RedSur</span>
+            <span className={styles.clientLogo}>Conecta Mobile</span>
+            <span className={styles.clientLogo}>AquaSur</span>
+            <span className={styles.clientLogo}>MarVerde</span>
           </div>
         </div>
       </section>
 
       <footer className={styles.footer}>
         <div className={styles.footerContent}>
-          <div className={styles.footerBrand}>
-            <span className={styles.logo}>T</span>
-            <span className={styles.brandName}>Telemetrix</span>
+          <div className={styles.footerTop}>
+            <div className={styles.footerBrand}>
+              <span className={styles.logo}><Logo size={20} /></span>
+              <span className={styles.brandName}>Telemetrix</span>
+              <p className={styles.footerText}>Monitoreo inteligente de infraestructura IoT</p>
+            </div>
+            <div className={styles.footerLinks}>
+              <div className={styles.footerCol}>
+                <h4 className={styles.footerColTitle}>Plataforma</h4>
+                <a href="#services" className={styles.footerLink}>Servicios</a>
+                <a href="#pricing" className={styles.footerLink}>Planes</a>
+                <Link to="/login" className={styles.footerLink}>Acceder</Link>
+              </div>
+              <div className={styles.footerCol}>
+                <h4 className={styles.footerColTitle}>Empresa</h4>
+                <a href="#" className={styles.footerLink} onClick={(e) => e.preventDefault()}>Sobre nosotros</a>
+                <a href="#" className={styles.footerLink} onClick={(e) => e.preventDefault()}>Contacto</a>
+                <a href="#" className={styles.footerLink} onClick={(e) => e.preventDefault()}>Politica de privacidad</a>
+              </div>
+              <div className={styles.footerCol}>
+                <h4 className={styles.footerColTitle}>Contacto</h4>
+                <span className={styles.footerLink}>info@telemetrix.co</span>
+                <span className={styles.footerLink}>+57 300 000 0000</span>
+                <span className={styles.footerLink}>Pereira, Colombia</span>
+              </div>
+            </div>
           </div>
-          <p className={styles.footerText}>Monitoreo inteligente de infraestructura IoT</p>
+          <div className={styles.footerBottom}>
+            <span className={styles.footerCopy}>&copy; 2026 Telemetrix. Todos los derechos reservados.</span>
+          </div>
         </div>
       </footer>
     </div>

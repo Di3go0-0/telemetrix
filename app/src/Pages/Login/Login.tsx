@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, Navigate } from 'react-router';
+import { useNavigate, Navigate, Link } from 'react-router';
 import { useAuth } from '../../Contexts/Auth';
 import { AuthLayout } from '../../Layouts/AuthLayout';
 import { ThemeToggle } from '../../Components/ThemeToggle';
 import { Button } from '../../Components/Button';
+import { Logo } from '../../Components/Logo';
 import styles from './Login.module.css';
 
 export const Login = () => {
@@ -42,7 +43,7 @@ export const Login = () => {
         </div>
 
         <div className={styles.header}>
-          <div className={styles.logo}>T</div>
+          <div className={styles.logo}><Logo size={28} /></div>
           <h1 className={styles.title}>Telemetrix</h1>
           <p className={styles.subtitle}>Monitoreo inteligente de infraestructura</p>
         </div>
@@ -82,8 +83,24 @@ export const Login = () => {
         </form>
 
         <div className={styles.hint}>
-          <p>Demo: admin / admin123</p>
+          <p className={styles.hintTitle}>Usuarios de prueba:</p>
+          <div className={styles.hintGrid}>
+            <span>admin / admin123</span>
+            <span className={styles.hintRole}>Administrador</span>
+            <span>telecom / telecom123</span>
+            <span className={styles.hintRole}>Telecomunicaciones</span>
+            <span>fishfarm / fish123</span>
+            <span className={styles.hintRole}>Piscifactoria</span>
+            <span>premium / premium123</span>
+            <span className={styles.hintRole}>Piscifactoria AI</span>
+            <span>tecnico / tecnico123</span>
+            <span className={styles.hintRole}>Tecnico</span>
+          </div>
         </div>
+
+        <Link to="/" className={styles.backLink}>
+          &larr; Volver al inicio
+        </Link>
       </div>
     </AuthLayout>
   );

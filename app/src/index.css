@@ -7,6 +7,10 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 /* ===== Design Tokens - Light ===== */
 [data-theme='light'] {
   --color-bg-primary: #f8f9fb;

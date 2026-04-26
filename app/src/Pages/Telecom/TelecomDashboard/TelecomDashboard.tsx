@@ -10,6 +10,7 @@ import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
 import { Card } from '../../../Components/Card';
 import { Button } from '../../../Components/Button';
+import { ExportButton } from '../../../Components/ExportButton';
 import { mockTelecomTowers, mockTelecomAlerts } from '../../../Data';
 import { formatPercent } from '../../../Utils';
 import styles from './TelecomDashboard.module.css';
@@ -40,7 +41,13 @@ export const TelecomDashboard = () => {
 
   return (
     <div className={styles.dashboard}>
-      <h1 className={styles.pageTitle}>Monitoreo de Infraestructura</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-md)' }}>
+        <h1 className={styles.pageTitle}>Monitoreo de Infraestructura</h1>
+        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+          <ExportButton label="Exportar" format="PDF" />
+          <ExportButton label="Exportar" format="CSV" />
+        </div>
+      </div>
 
       <div className={styles.statsGrid}>
         <div onClick={() => setDetail('towers')} className={styles.clickable}>

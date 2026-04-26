@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Card } from '../../Components/Card';
 import { useAuth } from '../../Contexts/Auth';
+import { mockClients, PRICING } from '../../Data';
+import { formatCurrency, formatDate, formatTierName } from '../../Utils';
 import styles from './Profile.module.css';
 
 const roleLabels: Record<string, string> = {
@@ -7,10 +10,14 @@ const roleLabels: Record<string, string> = {
   telecom: 'Telecomunicaciones',
   'fishfarm-normal': 'Piscifactoria - Normal',
   'fishfarm-premium': 'Piscifactoria - AI',
+  technician: 'Tecnico Telemetrix',
 };
 
 export const Profile = () => {
   const { user } = useAuth();
+  const [dataConsent, setDataConsent] = useState(true);
+  const [commsConsent, setCommsConsent] = useState(true);
+
   if (!user) return null;
 
   return (
@@ -48,6 +55,87 @@ export const Profile = () => {
           </div>
         </Card>
       </div>
+
+      {user.role !== 'admin' && user.role !== 'technician' && (() => {
+        const client = mockClients.find((c) => c.name === user.company);
+        if (!client) return null;
+        const sub = client.subscription;
+        const startDate = new Date(sub.startDate);
+        const monthsSinceStart = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 30));
+        const isFirstYear = monthsSinceStart < 12;
+        const installment = isFirstYear ? Math.round((PRICING.installationPerSite * client.sites) / PRICING.installmentMonths) : 0;
+        return (
+          <Card>
+            <h3 className={styles.cardTitle}>Resumen de Cuenta</h3>
+            <div className={styles.infoGrid}>
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Plan</span>
+                <span className={styles.infoValue}>{formatTierName(client.tier, client.aiAddon)}</span>
+              </div>
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Sitios monitoreados</span>
+                <span className={styles.infoValue}>{client.sites} {sub.type === 'telecom' ? 'torres' : 'estanques'}</span>
+              </div>
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Costo plataforma</span>
+                <span className={styles.infoValue}>{formatCurrency(sub.monthlyPrice)}/mes</span>
+              </div>
+              {isFirstYear && (
+                <div className={styles.infoItem}>
+                  <span className={styles.infoLabel}>Cuota instalacion</span>
+                  <span className={styles.infoValue} style={{ color: 'var(--color-warning)' }}>{formatCurrency(installment)}/mes (year 1)</span>
+                </div>
+              )}
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Total mensual</span>
+                <span className={styles.infoValue} style={{ fontWeight: 700 }}>{formatCurrency(sub.monthlyPrice + installment)}/mes</span>
+              </div>
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Vencimiento</span>
+                <span className={styles.infoValue}>{formatDate(sub.endDate)}</span>
+              </div>
+            </div>
+          </Card>
+        );
+      })()}
+
+      <Card>
+        <h3 className={styles.cardTitle}>Privacidad y Datos</h3>
+        <p className={styles.privacyNote}>
+          En cumplimiento de la Ley 1581 de 2012 (Habeas Data) y el Decreto 1377 de 2013, Telemetrix garantiza la proteccion de tus datos personales y de telemetria.
+        </p>
+        <div className={styles.toggleList}>
+          <div className={styles.toggleItem}>
+            <div className={styles.toggleInfo}>
+              <span className={styles.toggleLabel}>Autorizo el tratamiento de mis datos personales</span>
+              <span className={styles.toggleDesc}>Permite a Telemetrix procesar datos de monitoreo e informacion de cuenta</span>
+            </div>
+            <button
+              className={`${styles.toggle} ${dataConsent ? styles.toggleOn : ''}`}
+              onClick={() => setDataConsent(!dataConsent)}
+              aria-label="Autorizar tratamiento de datos"
+            >
+              <span className={styles.toggleKnob} />
+            </button>
+          </div>
+          <div className={styles.toggleItem}>
+            <div className={styles.toggleInfo}>
+              <span className={styles.toggleLabel}>Recibir comunicaciones de la plataforma</span>
+              <span className={styles.toggleDesc}>Alertas por email, reportes mensuales y novedades del servicio</span>
+            </div>
+            <button
+              className={`${styles.toggle} ${commsConsent ? styles.toggleOn : ''}`}
+              onClick={() => setCommsConsent(!commsConsent)}
+              aria-label="Autorizar comunicaciones"
+            >
+              <span className={styles.toggleKnob} />
+            </button>
+          </div>
+        </div>
+        <a href="#" className={styles.privacyLink} onClick={(e) => e.preventDefault()}>
+          Leer Politica de Tratamiento de Datos Personales
+        </a>
+      </Card>
     </div>
   );
 };

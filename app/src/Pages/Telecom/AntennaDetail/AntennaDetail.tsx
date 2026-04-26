@@ -8,6 +8,7 @@ import { LiveValue } from '../../../Components/LiveValue';
 import { ChartCard } from '../../../Components/ChartCard';
 import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
+import { ExportButton } from '../../../Components/ExportButton';
 import { mockTelecomTowers } from '../../../Data';
 import { formatDate, formatPercent } from '../../../Utils';
 import styles from './AntennaDetail.module.css';
@@ -56,7 +57,10 @@ export const AntennaDetail = () => {
           <h1 className={styles.pageTitle}>{tower.name}</h1>
           <p className={styles.location}>{towerTypeLabels[tower.type]} - {tower.location}</p>
         </div>
-        <StatusIndicator status={tower.overallStatus} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+          <ExportButton label="Exportar" format="PDF" />
+          <StatusIndicator status={tower.overallStatus} />
+        </div>
       </div>
 
       {/* ===== Ambiente ===== */}
