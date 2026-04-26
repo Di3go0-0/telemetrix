@@ -10,8 +10,9 @@ import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
 import { Card } from '../../../Components/Card';
 import { Button } from '../../../Components/Button';
+import { ExportButton } from '../../../Components/ExportButton';
 import { useAuth } from '../../../Contexts/Auth';
-import { mockFishFarm, mockFishFarmAlerts } from '../../../Data';
+import { mockFishFarm, mockFishFarmAlerts, mockAIReports } from '../../../Data';
 import { formatNumber } from '../../../Utils';
 import styles from './FishFarmDashboard.module.css';
 
@@ -74,7 +75,13 @@ export const FishFarmDashboard = () => {
 
   return (
     <div className={styles.dashboard}>
-      <h1 className={styles.pageTitle}>Monitoreo Piscifactoria</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-md)' }}>
+        <h1 className={styles.pageTitle}>Monitoreo Piscifactoria</h1>
+        <div style={{ display: 'flex', gap: 'var(--space-sm)' }}>
+          <ExportButton label="Exportar" format="PDF" />
+          <ExportButton label="Exportar" format="CSV" />
+        </div>
+      </div>
       <p className={styles.farmName}>{farm.name} - {farm.location}</p>
 
       <div className={styles.statsGrid}>
@@ -176,24 +183,65 @@ export const FishFarmDashboard = () => {
         </ChartCard>
       </div>
 
-      {isPremium && (
-        <Card>
-          <div className={styles.premiumBanner} onClick={() => navigate('/app/fishfarm/ai-reports')}>
-            <div>
-              <h3 className={styles.premiumTitle}>Reportes AI Disponibles</h3>
-              <p className={styles.premiumDesc}>Analisis inteligente de tu ultima crianza con recomendaciones personalizadas</p>
+      {isPremium && (() => {
+        const latestReport = mockAIReports[0];
+        const topRecs = latestReport.recommendations
+          .sort((a, b) => {
+            const order = { high: 0, medium: 1, low: 2 };
+            return order[a.priority] - order[b.priority];
+          })
+          .slice(0, 2);
+        const scoreColor = latestReport.healthScore >= 80
+          ? 'var(--color-success)'
+          : latestReport.healthScore >= 60
+            ? 'var(--color-warning)'
+            : 'var(--color-danger)';
+        return (
+          <Card>
+            <div className={styles.premiumBanner} onClick={() => navigate('/app/fishfarm/ai-reports')}>
+              <div className={styles.premiumContent}>
+                <div className={styles.premiumHeader}>
+                  <h3 className={styles.premiumTitle}>Reportes AI Disponibles</h3>
+                  <span className={styles.premiumArrow}>&rarr;</span>
+                </div>
+                <div className={styles.premiumPreview}>
+                  <div className={styles.premiumScore}>
+                    <div className={styles.miniScoreCircle} style={{ borderColor: scoreColor }}>
+                      <span style={{ color: scoreColor }}>{latestReport.healthScore}</span>
+                    </div>
+                    <span className={styles.miniScoreLabel}>Health Score</span>
+                  </div>
+                  <div className={styles.premiumRecs}>
+                    <span className={styles.premiumRecsTitle}>Recomendaciones prioritarias:</span>
+                    {topRecs.map((rec) => (
+                      <div key={rec.id} className={styles.premiumRecItem}>
+                        <span className={styles.premiumRecDot} />
+                        <div>
+                          <span className={styles.premiumRecName}>{rec.title}</span>
+                          <span className={styles.premiumRecImpact}>{rec.estimatedImpact}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-            <span className={styles.premiumArrow}>&rarr;</span>
-          </div>
-        </Card>
-      )}
+          </Card>
+        );
+      })()}
 
       {!isPremium && (
         <Card>
           <div className={styles.upgradeBanner}>
-            <div>
+            <div className={styles.upgradeContent}>
               <h3 className={styles.upgradeTitle}>Desbloquea Reportes AI</h3>
               <p className={styles.upgradeDesc}>Actualiza al plan AI para obtener analisis con inteligencia artificial y recomendaciones de optimizacion</p>
+              <div className={styles.upgradePreview}>
+                <div className={styles.upgradePreviewItem}>Health Score mensual</div>
+                <div className={styles.upgradePreviewItem}>Recomendaciones de optimizacion</div>
+                <div className={styles.upgradePreviewItem}>Predicciones inteligentes</div>
+                <div className={styles.upgradePreviewItem}>Analisis de recursos</div>
+              </div>
             </div>
             <span className={styles.upgradeBadge}>Plan AI</span>
           </div>

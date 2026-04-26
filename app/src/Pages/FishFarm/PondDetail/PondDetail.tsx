@@ -7,6 +7,7 @@ import { Card } from '../../../Components/Card';
 import { ChartCard } from '../../../Components/ChartCard';
 import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
+import { ExportButton } from '../../../Components/ExportButton';
 import { mockFishFarm } from '../../../Data';
 import { formatNumber, formatPercent } from '../../../Utils';
 import styles from './PondDetail.module.css';
@@ -60,7 +61,10 @@ export const PondDetail = () => {
           <h1 className={styles.pageTitle}>{pond.name}</h1>
           <p className={styles.species}>{pond.species}</p>
         </div>
-        <StatusIndicator status={pond.status} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+          <ExportButton label="Exportar" format="PDF" />
+          <StatusIndicator status={pond.status} />
+        </div>
       </div>
 
       <div className={styles.topGrid}>

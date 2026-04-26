@@ -100,35 +100,6 @@ export const AIReports = () => {
       </div>
 
       <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>Recomendaciones</h2>
-        <div className={styles.recList}>
-          {report.recommendations
-            .sort((a, b) => {
-              const order = { high: 0, medium: 1, low: 2 };
-              return order[a.priority] - order[b.priority];
-            })
-            .map((rec) => (
-              <Card key={rec.id}>
-                <div className={styles.recItem}>
-                  <div className={styles.recHeader}>
-                    <span className={styles.recIcon}>{categoryIcons[rec.category] ?? ''}</span>
-                    <span className={`${styles.recPriority} ${priorityClass(rec.priority)}`}>
-                      {rec.priority === 'high' ? 'Alta' : rec.priority === 'medium' ? 'Media' : 'Baja'}
-                    </span>
-                    <h4 className={styles.recTitle}>{rec.title}</h4>
-                  </div>
-                  <p className={styles.recDesc}>{rec.description}</p>
-                  <div className={styles.recImpact}>
-                    <span className={styles.impactLabel}>Impacto estimado:</span>
-                    <span className={styles.impactValue}>{rec.estimatedImpact}</span>
-                  </div>
-                </div>
-              </Card>
-            ))}
-        </div>
-      </div>
-
-      <div className={styles.section}>
         <h2 className={styles.sectionTitle}>Analisis de Recursos</h2>
         <div className={styles.resourceStats}>
           <Card padding="sm">
@@ -224,6 +195,35 @@ export const AIReports = () => {
               </div>
             </Card>
           ))}
+        </div>
+      </div>
+
+      <div className={styles.section}>
+        <h2 className={styles.sectionTitle}>Recomendaciones</h2>
+        <div className={styles.recList}>
+          {report.recommendations
+            .sort((a, b) => {
+              const order = { high: 0, medium: 1, low: 2 };
+              return order[a.priority] - order[b.priority];
+            })
+            .map((rec) => (
+              <Card key={rec.id}>
+                <div className={styles.recItem}>
+                  <div className={styles.recHeader}>
+                    <span className={styles.recIcon}>{categoryIcons[rec.category] ?? ''}</span>
+                    <span className={`${styles.recPriority} ${priorityClass(rec.priority)}`}>
+                      {rec.priority === 'high' ? 'Alta' : rec.priority === 'medium' ? 'Media' : 'Baja'}
+                    </span>
+                    <h4 className={styles.recTitle}>{rec.title}</h4>
+                  </div>
+                  <p className={styles.recDesc}>{rec.description}</p>
+                  <div className={styles.recImpact}>
+                    <span className={styles.impactLabel}>Impacto estimado:</span>
+                    <span className={styles.impactValue}>{rec.estimatedImpact}</span>
+                  </div>
+                </div>
+              </Card>
+            ))}
         </div>
       </div>
     </div>
