@@ -6,9 +6,10 @@ import { Login } from '../Pages/Login/Login';
 import { NotFound } from '../Pages/NotFound/NotFound';
 import { DashboardLayout } from '../Layouts/DashboardLayout/DashboardLayout';
 
+import { AdminDashboard } from '../Pages/Admin/AdminDashboard';
+import { ClientDetail } from '../Pages/Admin/ClientDetail';
+
 // Placeholder pages - will be replaced in later stages
-const AdminDashboard = () => <div><h2>Admin Dashboard</h2><p>Coming soon...</p></div>;
-const ClientDetail = () => <div><h2>Client Detail</h2><p>Coming soon...</p></div>;
 const TelecomDashboard = () => <div><h2>Telecom Dashboard</h2><p>Coming soon...</p></div>;
 const AntennaDetail = () => <div><h2>Antenna Detail</h2><p>Coming soon...</p></div>;
 const Maintenance = () => <div><h2>Maintenance</h2><p>Coming soon...</p></div>;
