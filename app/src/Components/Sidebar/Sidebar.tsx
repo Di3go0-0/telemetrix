@@ -1,0 +1,76 @@
+import { NavLink } from 'react-router';
+import { useAuth } from '../../Contexts/Auth';
+import type { UserRole } from '../../Types';
+import styles from './Sidebar.module.css';
+
+interface NavItem {
+  label: string;
+  path: string;
+  icon: string;
+  roles: UserRole[];
+}
+
+const navItems: NavItem[] = [
+  { label: 'Dashboard', path: '/admin', icon: '\u2302', roles: ['admin'] },
+  { label: 'Clientes', path: '/admin/clients/all', icon: '\u263A', roles: ['admin'] },
+  { label: 'Dashboard', path: '/telecom', icon: '\u2302', roles: ['telecom'] },
+  { label: 'Mantenimiento', path: '/telecom/maintenance', icon: '\u2699', roles: ['telecom'] },
+  { label: 'Dashboard', path: '/fishfarm', icon: '\u2302', roles: ['fishfarm-normal', 'fishfarm-premium'] },
+  { label: 'AI Reports', path: '/fishfarm/ai-reports', icon: '\u2605', roles: ['fishfarm-premium'] },
+];
+
+interface Props {
+  collapsed: boolean;
+  onToggle: () => void;
+}
+
+export const Sidebar = ({ collapsed, onToggle }: Props) => {
+  const { user, logout } = useAuth();
+
+  if (!user) return null;
+
+  const filteredItems = navItems.filter((item) => item.roles.includes(user.role));
+
+  return (
+    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''}`}>
+      <div className={styles.brand}>
+        <span className={styles.logo}>T</span>
+        {!collapsed && <span className={styles.brandName}>Telemetrix</span>}
+      </div>
+
+      <button className={styles.collapseBtn} onClick={onToggle} aria-label="Toggle sidebar">
+        {collapsed ? '\u276F' : '\u276E'}
+      </button>
+
+      <nav className={styles.nav}>
+        {filteredItems.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.active : ''}`
+            }
+          >
+            <span className={styles.navIcon}>{item.icon}</span>
+            {!collapsed && <span className={styles.navLabel}>{item.label}</span>}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className={styles.footer}>
+        <div className={styles.userInfo}>
+          <div className={styles.avatar}>{user.name.charAt(0)}</div>
+          {!collapsed && (
+            <div className={styles.userDetails}>
+              <span className={styles.userName}>{user.name}</span>
+              <span className={styles.userCompany}>{user.company}</span>
+            </div>
+          )}
+        </div>
+        <button className={styles.logoutBtn} onClick={logout} aria-label="Cerrar sesion">
+          {collapsed ? '\u2190' : 'Salir'}
+        </button>
+      </div>
+    </aside>
+  );
+};
