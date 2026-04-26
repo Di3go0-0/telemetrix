@@ -4,6 +4,7 @@ import {
   ResponsiveContainer, AreaChart, Area,
 } from 'recharts';
 import { Card } from '../../../Components/Card';
+import { LiveValue } from '../../../Components/LiveValue';
 import { ChartCard } from '../../../Components/ChartCard';
 import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
@@ -62,8 +63,8 @@ export const AntennaDetail = () => {
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>Ambiente</h2>
         <div className={styles.metricsRow}>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Temperatura</span><span className={`${styles.metricValue} ${env.temperature > 40 ? styles.danger : ''}`}>{env.temperature}°C</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Humedad</span><span className={`${styles.metricValue} ${env.humidity > 80 ? styles.warn : ''}`}>{env.humidity}%</span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Temperatura</span><span className={styles.metricValue}><LiveValue base={env.temperature} variance={1.5} suffix="°C" /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Humedad</span><span className={styles.metricValue}><LiveValue base={env.humidity} variance={2} suffix="%" decimals={0} /></span></div></Card>
           <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Humo</span><span className={`${styles.metricValue} ${env.smokeDetected ? styles.danger : ''}`}>{env.smokeDetected ? 'Detectado' : 'Normal'}</span></div></Card>
           <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Inundacion</span><span className={`${styles.metricValue} ${env.floodDetected ? styles.danger : ''}`}>{env.floodDetected ? 'Detectada' : 'Normal'}</span></div></Card>
         </div>
@@ -85,9 +86,9 @@ export const AntennaDetail = () => {
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>Energia</h2>
         <div className={styles.metricsRow}>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Voltaje</span><span className={styles.metricValue}>{ene.voltage}V</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Corriente</span><span className={styles.metricValue}>{ene.current}A</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Consumo</span><span className={styles.metricValue}>{ene.consumption} kWh</span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Voltaje</span><span className={styles.metricValue}><LiveValue base={ene.voltage} variance={3} suffix="V" decimals={0} /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Corriente</span><span className={styles.metricValue}><LiveValue base={ene.current} variance={1} suffix="A" /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Consumo</span><span className={styles.metricValue}><LiveValue base={ene.consumption} variance={0.3} suffix=" kWh" /></span></div></Card>
           <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Bateria</span><span className={`${styles.metricValue} ${ene.batteryLevel < 25 ? styles.danger : ''}`}>{ene.batteryLevel}%</span></div></Card>
           <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Salud Bateria</span><span className={`${styles.metricValue} ${ene.batteryHealth < 75 ? styles.warn : ''}`}>{formatPercent(ene.batteryHealth)}</span></div></Card>
           {ene.fuelLevel !== undefined && <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Combustible</span><span className={`${styles.metricValue} ${ene.fuelLevel < 25 ? styles.danger : ''}`}>{ene.fuelLevel}%</span></div></Card>}
@@ -111,8 +112,8 @@ export const AntennaDetail = () => {
       <div className={styles.section}>
         <h2 className={styles.sectionTitle}>Estructura</h2>
         <div className={styles.metricsRow}>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Vibracion</span><span className={`${styles.metricValue} ${str.vibration > 3 ? styles.warn : ''}`}>{str.vibration} mm/s</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Inclinacion</span><span className={`${styles.metricValue} ${str.tilt > 1 ? styles.danger : ''}`}>{str.tilt}°</span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Vibracion</span><span className={styles.metricValue}><LiveValue base={str.vibration} variance={0.8} suffix=" mm/s" /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Inclinacion</span><span className={styles.metricValue}><LiveValue base={str.tilt} variance={0.05} suffix="°" decimals={2} /></span></div></Card>
           <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Tension</span><span className={styles.metricValue}>{str.strain} kN</span></div></Card>
         </div>
         <div className={styles.chartsRow}>
@@ -156,11 +157,11 @@ export const AntennaDetail = () => {
         <h2 className={styles.sectionTitle}>Estado de Equipos</h2>
         <div className={styles.metricsRow}>
           <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Router</span><StatusIndicator status={eq.routerStatus} /></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>CPU</span><span className={`${styles.metricValue} ${eq.routerCpu > 80 ? styles.warn : ''}`}>{eq.routerCpu}%</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Memoria</span><span className={`${styles.metricValue} ${eq.routerMemory > 85 ? styles.warn : ''}`}>{eq.routerMemory}%</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Temp Router</span><span className={`${styles.metricValue} ${eq.routerTemperature > 55 ? styles.warn : ''}`}>{eq.routerTemperature}°C</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Latencia</span><span className={`${styles.metricValue} ${eq.linkLatency > 30 ? styles.warn : ''}`}>{eq.linkLatency}ms</span></div></Card>
-          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Paquetes Perdidos</span><span className={`${styles.metricValue} ${eq.linkPacketLoss > 1 ? styles.warn : ''}`}>{eq.linkPacketLoss}%</span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>CPU</span><span className={styles.metricValue}><LiveValue base={eq.routerCpu} variance={5} suffix="%" decimals={0} /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Memoria</span><span className={styles.metricValue}><LiveValue base={eq.routerMemory} variance={3} suffix="%" decimals={0} /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Temp Router</span><span className={styles.metricValue}><LiveValue base={eq.routerTemperature} variance={2} suffix="°C" decimals={0} /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Latencia</span><span className={styles.metricValue}><LiveValue base={eq.linkLatency} variance={5} suffix="ms" decimals={0} /></span></div></Card>
+          <Card padding="sm"><div className={styles.metric}><span className={styles.metricLabel}>Paquetes Perdidos</span><span className={styles.metricValue}><LiveValue base={eq.linkPacketLoss} variance={0.5} suffix="%" /></span></div></Card>
         </div>
 
         <Card>
