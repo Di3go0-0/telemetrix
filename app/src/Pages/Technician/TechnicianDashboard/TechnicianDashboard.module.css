@@ -1,0 +1,125 @@
+.page { display: flex; flex-direction: column; gap: var(--space-xl); }
+
+.headerRow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); }
+.pageTitle { font-size: var(--text-2xl); font-weight: 700; }
+.subtitle { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-xs); }
+
+.statsGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); }
+.clickable { cursor: pointer; }
+
+/* Operational cards */
+.operationalGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+}
+
+.opTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.opList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.opRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.opLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.opValue {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.schedDate {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+}
+
+.schedSite {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Filters */
+.filterRow { display: flex; gap: var(--space-xs); }
+.filterBtn { padding: var(--space-xs) var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: transparent; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
+.filterBtn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.filterActive { background: var(--color-accent-bg); border-color: var(--color-accent); color: var(--color-accent); font-weight: 600; }
+
+/* Order cards */
+.orderList { display: flex; flex-direction: column; gap: var(--space-sm); }
+.orderCard { cursor: pointer; display: flex; flex-direction: column; gap: var(--space-sm); }
+.orderHeader { display: flex; justify-content: space-between; align-items: center; }
+.orderTitleRow { display: flex; align-items: center; gap: var(--space-sm); }
+.orderTitle { font-size: var(--text-base); font-weight: 600; }
+.orderDesc { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+.orderStatus { padding: 2px var(--space-sm); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.status-pending { background: var(--color-warning-bg); color: var(--color-warning); }
+.status-in-progress { background: var(--color-info-bg); color: var(--color-info); }
+.status-completed { background: var(--color-success-bg); color: var(--color-success); }
+
+.orderMeta { display: flex; gap: var(--space-md); flex-wrap: wrap; font-size: var(--text-xs); color: var(--color-text-muted); }
+.orderType { font-weight: 600; color: var(--color-text-secondary); }
+.orderSite { font-weight: 500; }
+.orderDate { font-weight: 500; }
+
+.orderClient { display: flex; align-items: center; gap: var(--space-sm); }
+.clientName { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+.siteTypeBadge { display: inline-flex; padding: 2px var(--space-sm); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; }
+.badgeTelecom { background: var(--color-info-bg); color: var(--color-info); }
+.badgeFishfarm { background: var(--color-accent-bg); color: var(--color-accent); }
+
+.emptyState { text-align: center; padding: var(--space-lg); color: var(--color-text-muted); font-size: var(--text-sm); }
+
+/* Breakdown (modal lists) */
+.breakdownList { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.breakdownRow { display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm) var(--space-md); background: var(--color-bg-tertiary); border-radius: var(--radius-md); cursor: pointer; transition: background var(--transition-fast); }
+.breakdownRow:hover { background: var(--color-surface-hover); }
+.breakdownInfo { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.breakdownName { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-primary); display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
+.breakdownMeta { font-size: var(--text-xs); color: var(--color-text-muted); }
+.breakdownSection { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-sm); margin-top: var(--space-md); display: flex; align-items: center; gap: var(--space-sm); }
+
+/* Modal */
+.modalOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 200; padding: var(--space-md); }
+.modal { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-xl); max-width: 580px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+.modalHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm); }
+.modalTitle { font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-xs); }
+.modalDesc { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-lg); line-height: 1.5; }
+
+.modalDetails { display: flex; flex-direction: column; gap: var(--space-md); margin-bottom: var(--space-lg); padding: var(--space-md); background: var(--color-bg-tertiary); border-radius: var(--radius-md); }
+.modalDetailRow { display: flex; justify-content: space-between; align-items: center; }
+.modalLabel { font-size: var(--text-sm); color: var(--color-text-muted); }
+.modalValue { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-primary); }
+
+.modalActions { display: flex; gap: var(--space-sm); justify-content: flex-end; margin-top: var(--space-md); }
+
+@media (max-width: 1024px) {
+  .statsGrid { grid-template-columns: repeat(2, 1fr); }
+  .operationalGrid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .statsGrid { grid-template-columns: 1fr; }
+  .operationalGrid { grid-template-columns: 1fr; }
+}

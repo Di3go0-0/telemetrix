@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'telecom' | 'fishfarm-normal' | 'fishfarm-premium';
+export type UserRole = 'admin' | 'telecom' | 'fishfarm-normal' | 'fishfarm-premium' | 'technician';
 
 export interface User {
   id: string;
