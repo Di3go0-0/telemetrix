@@ -7,6 +7,7 @@ import { NotFound } from '../Pages/NotFound/NotFound';
 import { DashboardLayout } from '../Layouts/DashboardLayout/DashboardLayout';
 
 import { AdminDashboard } from '../Pages/Admin/AdminDashboard';
+import { ClientsList } from '../Pages/Admin/ClientsList';
 import { ClientDetail } from '../Pages/Admin/ClientDetail';
 
 import { TelecomDashboard } from '../Pages/Telecom/TelecomDashboard';
@@ -39,6 +40,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
             <AdminDashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/clients',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ClientsList />
           </ProtectedRoute>
         ),
       },

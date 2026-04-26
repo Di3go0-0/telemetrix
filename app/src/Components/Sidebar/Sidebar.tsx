@@ -12,7 +12,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', path: '/admin', icon: '\u2302', roles: ['admin'] },
-  { label: 'Clientes', path: '/admin/clients/all', icon: '\u263A', roles: ['admin'] },
+  { label: 'Clientes', path: '/admin/clients', icon: '\u263A', roles: ['admin'] },
   { label: 'Dashboard', path: '/telecom', icon: '\u2302', roles: ['telecom'] },
   { label: 'Mantenimiento', path: '/telecom/maintenance', icon: '\u2699', roles: ['telecom'] },
   { label: 'Dashboard', path: '/fishfarm', icon: '\u2302', roles: ['fishfarm-normal', 'fishfarm-premium'] },

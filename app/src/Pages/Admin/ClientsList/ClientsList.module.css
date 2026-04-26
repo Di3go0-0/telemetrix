@@ -1,0 +1,52 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.pageTitle {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+.planBadge {
+  display: inline-flex;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.planNormal {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+.planPremium {
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+}
+
+.statusBadge {
+  display: inline-flex;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.statusActive {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.statusChurning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.statusInactive {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
