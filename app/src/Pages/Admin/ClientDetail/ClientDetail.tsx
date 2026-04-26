@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { Card } from '../../../Components/Card';
-import { Button } from '../../../Components/Button';
 import { TelecomPreview } from '../../../Components/MonitorPreview';
 import { FishFarmPreview } from '../../../Components/MonitorPreview';
 import { mockClients, mockTelecomTowers, mockFishFarm } from '../../../Data';
@@ -11,7 +9,6 @@ import styles from './ClientDetail.module.css';
 export const ClientDetail = () => {
   const { id } = useParams<{ id: string }>();
   const client = mockClients.find((c) => c.id === id);
-  const [showModal, setShowModal] = useState<string | null>(null);
 
   if (!client) {
     return (
@@ -100,28 +97,6 @@ export const ClientDetail = () => {
       </div>
 
       <Card>
-        <h3 className={styles.cardTitle}>Gestionar Suscripcion</h3>
-        <div className={styles.actions}>
-          {sub.plan === 'normal' && (
-            <Button variant="primary" onClick={() => setShowModal('upgrade')}>
-              Upgrade a Premium
-            </Button>
-          )}
-          {sub.plan === 'premium' && (
-            <Button variant="secondary" onClick={() => setShowModal('downgrade')}>
-              Cambiar a Normal
-            </Button>
-          )}
-          <Button variant="secondary" onClick={() => setShowModal('renew')}>
-            Renovar Suscripcion
-          </Button>
-          <Button variant="danger" onClick={() => setShowModal('cancel')}>
-            Cancelar Suscripcion
-          </Button>
-        </div>
-      </Card>
-
-      <Card>
         <h3 className={styles.cardTitle}>Monitoreo en Tiempo Real</h3>
         {client.type === 'telecom' && mockTelecomTowers.map((tower) => (
           <TelecomPreview key={tower.id} tower={tower} />
@@ -130,72 +105,6 @@ export const ClientDetail = () => {
           <FishFarmPreview farm={mockFishFarm} />
         )}
       </Card>
-
-      {showModal && (
-        <div className={styles.modalOverlay} onClick={() => setShowModal(null)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            {showModal === 'upgrade' && (
-              <>
-                <h3 className={styles.modalTitle}>Upgrade a Premium</h3>
-                <p className={styles.modalText}>
-                  Cambiar el plan de <strong>{client.name}</strong> de Normal a Premium.
-                  El nuevo precio mensual sera de <strong>{formatCurrency(sub.type === 'telecom' ? 5200000 : 4500000)}</strong>.
-                </p>
-                <p className={styles.modalDetail}>
-                  Incluye: Monitoreo avanzado{sub.type === 'fishfarm' ? ', reportes AI mensuales, predicciones y recomendaciones' : ', alertas prioritarias, soporte 24/7'}
-                </p>
-              </>
-            )}
-            {showModal === 'downgrade' && (
-              <>
-                <h3 className={styles.modalTitle}>Cambiar a Plan Normal</h3>
-                <p className={styles.modalText}>
-                  Cambiar el plan de <strong>{client.name}</strong> de Premium a Normal.
-                  El nuevo precio mensual sera de <strong>{formatCurrency(sub.type === 'telecom' ? 2800000 : 1500000)}</strong>.
-                </p>
-                <p className={styles.modalDetail}>
-                  {sub.type === 'fishfarm' ? 'Se perdera acceso a reportes AI, predicciones y recomendaciones.' : 'Se perdera acceso a alertas prioritarias y soporte 24/7.'}
-                </p>
-              </>
-            )}
-            {showModal === 'renew' && (
-              <>
-                <h3 className={styles.modalTitle}>Renovar Suscripcion</h3>
-                <p className={styles.modalText}>
-                  Renovar la suscripcion de <strong>{client.name}</strong> por 12 meses adicionales
-                  al precio actual de <strong>{formatCurrency(sub.monthlyPrice)}/mes</strong>.
-                </p>
-                <p className={styles.modalDetail}>
-                  Total anual: <strong>{formatCurrency(sub.monthlyPrice * 12)}</strong>
-                </p>
-              </>
-            )}
-            {showModal === 'cancel' && (
-              <>
-                <h3 className={styles.modalTitle}>Cancelar Suscripcion</h3>
-                <p className={styles.modalText}>
-                  Cancelar la suscripcion de <strong>{client.name}</strong>.
-                  El servicio permanecera activo hasta el <strong>{formatDate(sub.endDate)}</strong>.
-                </p>
-                <p className={styles.modalWarning}>
-                  Esta accion no se puede deshacer. El cliente perdera acceso a la plataforma al finalizar el periodo.
-                </p>
-              </>
-            )}
-            <div className={styles.modalActions}>
-              <Button variant="secondary" onClick={() => setShowModal(null)}>
-                Cancelar
-              </Button>
-              <Button
-                variant={showModal === 'cancel' ? 'danger' : 'primary'}
-                onClick={() => setShowModal(null)}
-              >
-                Confirmar
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
