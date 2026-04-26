@@ -1,0 +1,38 @@
+.layout {
+  min-height: 100dvh;
+  background: var(--color-bg-primary);
+}
+
+.sidebarWrapper {
+  transition: transform var(--transition-normal);
+}
+
+.hidden {
+  transform: translateX(-100%);
+  position: fixed;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 99;
+}
+
+.main {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left var(--transition-normal);
+}
+
+.content {
+  flex: 1;
+  padding: var(--space-xl);
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: var(--space-md);
+  }
+}
