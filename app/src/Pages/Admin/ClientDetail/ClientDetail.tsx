@@ -56,7 +56,7 @@ export const ClientDetail = () => {
               </span>
             </div>
             <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Revenue Anual</span>
+              <span className={styles.infoLabel}>Ingresos Anuales</span>
               <span className={styles.infoValue}>{formatCurrency(client.revenue)}</span>
             </div>
           </div>

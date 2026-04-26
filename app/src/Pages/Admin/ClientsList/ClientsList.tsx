@@ -46,7 +46,7 @@ const columns = [
   },
   {
     key: 'revenue' as const,
-    header: 'Revenue Anual',
+    header: 'Ingresos Anuales',
     sortable: true,
     render: (val: Client['revenue']) => formatCurrency(val),
   },

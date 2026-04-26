@@ -66,7 +66,7 @@ const columns = [
   },
   {
     key: 'revenue' as const,
-    header: 'Revenue Anual',
+    header: 'Ingresos Anuales',
     sortable: true,
     render: (val: Client['revenue']) => formatCurrency(val),
   },
@@ -132,7 +132,7 @@ export const AdminDashboard = () => {
       </div>
 
       <div className={styles.chartsGrid}>
-        <ChartCard title="Revenue Mensual" subtitle="Ultimos 12 meses">
+        <ChartCard title="Ingresos Mensuales" subtitle="Ultimos 12 meses">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={metrics.revenueHistory}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
@@ -144,7 +144,7 @@ export const AdminDashboard = () => {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Revenue por Tipo" subtitle="Distribucion actual">
+        <ChartCard title="Ingresos por Tipo" subtitle="Distribucion actual">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -166,7 +166,7 @@ export const AdminDashboard = () => {
           </ResponsiveContainer>
         </ChartCard>
 
-        <ChartCard title="Revenue por Plan" subtitle="Normal / AI">
+        <ChartCard title="Ingresos por Plan" subtitle="Normal / AI">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={metrics.revenueByPlan}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
