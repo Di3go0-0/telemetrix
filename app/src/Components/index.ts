@@ -6,3 +6,7 @@ export * from './Sidebar';
 export * from './Header';
 export * from './ProtectedRoute';
 export * from './RoleRedirect';
+export * from './DataTable';
+export * from './ChartCard';
+export * from './StatusIndicator';
+export * from './AlertBadge';

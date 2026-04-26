@@ -1,0 +1,21 @@
+.header {
+  margin-bottom: var(--space-md);
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-top: var(--space-xs);
+}
+
+.chart {
+  width: 100%;
+  height: 280px;
+}
