@@ -11,3 +11,4 @@ export * from './ChartCard';
 export * from './StatusIndicator';
 export * from './AlertBadge';
 export * from './Skeleton';
+export * from './MonitorPreview';

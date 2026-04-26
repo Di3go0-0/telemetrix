@@ -1,0 +1,191 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.towerName {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: calc(-1 * var(--space-sm));
+}
+
+.frontsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-sm);
+}
+
+.front {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.frontTitle {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.row span:last-child {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.warn { color: var(--color-warning) !important; }
+.danger { color: var(--color-danger) !important; }
+
+.alertTag {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  padding: 1px var(--space-xs);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.subTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.antennaSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.antennaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.antennaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-tertiary);
+  font-size: var(--text-xs);
+}
+
+.antennaName {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  min-width: 140px;
+}
+
+.antStat {
+  color: var(--color-text-muted);
+  min-width: 80px;
+}
+
+.chartsRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-md);
+}
+
+.alertsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.alertItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.alertTitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+}
+
+.alertMsg {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Fish farm specific */
+.pondGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-sm);
+}
+
+.pondCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pondHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pondName {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pondSpecies {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.pondAlerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.statsRow {
+  padding: var(--space-sm);
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 768px) {
+  .frontsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chartsRow,
+  .pondGrid {
+    grid-template-columns: 1fr;
+  }
+}
