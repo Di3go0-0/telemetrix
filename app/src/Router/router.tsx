@@ -9,10 +9,11 @@ import { DashboardLayout } from '../Layouts/DashboardLayout/DashboardLayout';
 import { AdminDashboard } from '../Pages/Admin/AdminDashboard';
 import { ClientDetail } from '../Pages/Admin/ClientDetail';
 
+import { TelecomDashboard } from '../Pages/Telecom/TelecomDashboard';
+import { AntennaDetail } from '../Pages/Telecom/AntennaDetail';
+import { Maintenance } from '../Pages/Telecom/Maintenance';
+
 // Placeholder pages - will be replaced in later stages
-const TelecomDashboard = () => <div><h2>Telecom Dashboard</h2><p>Coming soon...</p></div>;
-const AntennaDetail = () => <div><h2>Antenna Detail</h2><p>Coming soon...</p></div>;
-const Maintenance = () => <div><h2>Maintenance</h2><p>Coming soon...</p></div>;
 const FishFarmDashboard = () => <div><h2>Fish Farm Dashboard</h2><p>Coming soon...</p></div>;
 const PondDetail = () => <div><h2>Pond Detail</h2><p>Coming soon...</p></div>;
 const AIReports = () => <div><h2>AI Reports</h2><p>Coming soon...</p></div>;
