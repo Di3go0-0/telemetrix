@@ -16,6 +16,7 @@ import { AntennaDetail } from '../Pages/Telecom/AntennaDetail';
 import { Maintenance } from '../Pages/Telecom/Maintenance';
 
 import { Subscription } from '../Pages/Subscription';
+import { Profile } from '../Pages/Profile';
 
 import { FishFarmDashboard } from '../Pages/FishFarm/FishFarmDashboard';
 import { PondDetail } from '../Pages/FishFarm/PondDetail';
@@ -87,6 +88,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['telecom']}>
             <Maintenance />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'profile',
+        element: (
+          <ProtectedRoute>
+            <Profile />
           </ProtectedRoute>
         ),
       },

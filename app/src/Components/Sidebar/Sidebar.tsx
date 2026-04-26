@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../../Contexts/Auth';
 import type { UserRole } from '../../Types';
 import styles from './Sidebar.module.css';
@@ -58,6 +58,7 @@ interface Props {
 
 export const Sidebar = ({ collapsed, onToggle }: Props) => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   if (!user) return null;
 
@@ -94,7 +95,7 @@ export const Sidebar = ({ collapsed, onToggle }: Props) => {
       </nav>
 
       <div className={styles.footer}>
-        <div className={styles.userInfo}>
+        <div className={styles.userInfo} onClick={() => navigate('/app/profile')} style={{ cursor: 'pointer' }}>
           <div className={styles.avatar}>{user.name.charAt(0)}</div>
           {!collapsed && (
             <div className={styles.userDetails}>
