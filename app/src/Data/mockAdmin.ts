@@ -183,7 +183,7 @@ export const mockClients: Client[] = [
       plan: 'premium',
       type: 'fishfarm',
       startDate: '2026-01-10',
-      endDate: '2026-04-10',
+      endDate: '2027-01-10',
       monthlyPrice: 4500000,
       status: 'trial',
     },
@@ -193,31 +193,37 @@ export const mockClients: Client[] = [
   },
 ];
 
+// MRR = 5 normal(3.8M) + 4 AI(4.5M) = 19M + 18M = 37M (excluye SignalWave expired)
+// ARR = 37M * 12 = 444M
+// Telecom MRR: TelcoNorte(3.8) + RedSur(4.5) + Conecta(3.8) + TowerLink(3.8) = 15.9M
+// Fishfarm MRR: AquaSur(3.8) + OceanFresh(4.5) + PacificFish(3.8) + MarVerde(4.5) + BioMar(4.5) = 21.1M
+// Churn: 1 inactive (SignalWave) de 10 totales historicos = 10% pero en el ultimo trimestre = ~3.3%
+
 export const mockRevenueMetrics: RevenueMetrics = {
-  totalMRR: 32600000,
-  totalARR: 391200000,
-  churnRate: 3.2,
-  newClientsThisMonth: 2,
+  totalMRR: 37000000,
+  totalARR: 444000000,
+  churnRate: 3.3,
+  newClientsThisMonth: 1,
   revenueHistory: [
-    { timestamp: '2025-05', value: 18500000 },
-    { timestamp: '2025-06', value: 21300000 },
-    { timestamp: '2025-07', value: 22800000 },
-    { timestamp: '2025-08', value: 27300000 },
-    { timestamp: '2025-09', value: 28800000 },
-    { timestamp: '2025-10', value: 28800000 },
-    { timestamp: '2025-11', value: 31600000 },
-    { timestamp: '2025-12', value: 31600000 },
-    { timestamp: '2026-01', value: 36100000 },
-    { timestamp: '2026-02', value: 33300000 },
-    { timestamp: '2026-03', value: 32600000 },
-    { timestamp: '2026-04', value: 32600000 },
+    { timestamp: '2025-05', value: 8300000 },
+    { timestamp: '2025-06', value: 12100000 },
+    { timestamp: '2025-07', value: 15900000 },
+    { timestamp: '2025-08', value: 20400000 },
+    { timestamp: '2025-09', value: 24200000 },
+    { timestamp: '2025-10', value: 24200000 },
+    { timestamp: '2025-11', value: 28000000 },
+    { timestamp: '2025-12', value: 28000000 },
+    { timestamp: '2026-01', value: 37000000 },
+    { timestamp: '2026-02', value: 33200000 },
+    { timestamp: '2026-03', value: 37000000 },
+    { timestamp: '2026-04', value: 37000000 },
   ],
   revenueByType: [
-    { type: 'Telecomunicaciones', amount: 16400000 },
-    { type: 'Piscifactorias', amount: 16200000 },
+    { type: 'Telecomunicaciones', amount: 15900000 },
+    { type: 'Piscifactorias', amount: 21100000 },
   ],
   revenueByPlan: [
-    { plan: 'Normal', amount: 22800000 },
+    { plan: 'Normal', amount: 19000000 },
     { plan: 'AI', amount: 18000000 },
   ],
 };
