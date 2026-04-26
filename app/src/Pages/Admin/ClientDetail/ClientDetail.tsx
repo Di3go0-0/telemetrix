@@ -2,8 +2,8 @@ import { useParams, Link } from 'react-router';
 import { Card } from '../../../Components/Card';
 import { TelecomPreview } from '../../../Components/MonitorPreview';
 import { FishFarmPreview } from '../../../Components/MonitorPreview';
-import { mockClients, mockTelecomTowers, mockFishFarm } from '../../../Data';
-import { formatCurrency, formatDate } from '../../../Utils';
+import { mockClients, mockTelecomTowers, mockFishFarm, PRICING } from '../../../Data';
+import { formatCurrency, formatDate, formatTierName } from '../../../Utils';
 import styles from './ClientDetail.module.css';
 
 export const ClientDetail = () => {
@@ -14,7 +14,7 @@ export const ClientDetail = () => {
     return (
       <div className={styles.notFound}>
         <h2>Cliente no encontrado</h2>
-        <Link to="/app/admin/clients">Volver a clientes</Link>
+        <Link to="/app/admin/users">Volver a empresas</Link>
       </div>
     );
   }
@@ -22,13 +22,16 @@ export const ClientDetail = () => {
   const sub = client.subscription;
   const daysLeft = Math.max(0, Math.ceil((new Date(sub.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
   const isExpiringSoon = daysLeft <= 30 && daysLeft > 0;
+  const monthsSinceStart = Math.floor((Date.now() - new Date(sub.startDate).getTime()) / (1000 * 60 * 60 * 24 * 30));
+  const isFirstYear = monthsSinceStart < 12;
+  const installment = isFirstYear ? Math.round((PRICING.installationPerSite * client.sites) / PRICING.installmentMonths) : 0;
 
   return (
     <div className={styles.detail}>
       <div className={styles.breadcrumb}>
         <Link to="/app/admin">Panel Admin</Link>
         <span className={styles.separator}>/</span>
-        <Link to="/app/admin/clients">Clientes</Link>
+        <Link to="/app/admin/users">Empresas</Link>
         <span className={styles.separator}>/</span>
         <span>{client.name}</span>
       </div>
@@ -67,22 +70,30 @@ export const ClientDetail = () => {
           <div className={styles.infoGrid}>
             <div className={styles.infoItem}>
               <span className={styles.infoLabel}>Plan</span>
-              <span className={`${styles.planBadge} ${styles[`plan${sub.plan === 'premium' ? 'AI' : 'Normal'}`]}`}>
-                {sub.plan === 'premium' ? 'AI' : 'Normal'}
-              </span>
+              <span className={styles.infoValue}>{formatTierName(client.tier, client.aiAddon)}</span>
             </div>
             <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Precio Mensual</span>
-              <span className={styles.infoValue}>{formatCurrency(sub.monthlyPrice)}</span>
+              <span className={styles.infoLabel}>Sitios</span>
+              <span className={styles.infoValue}>{client.sites} {client.type === 'telecom' ? 'torres' : 'estanques'}</span>
             </div>
             <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Inicio</span>
-              <span className={styles.infoValue}>{formatDate(sub.startDate)}</span>
+              <span className={styles.infoLabel}>Plataforma</span>
+              <span className={styles.infoValue}>{formatCurrency(sub.monthlyPrice)}/mes</span>
+            </div>
+            {isFirstYear && (
+              <div className={styles.infoItem}>
+                <span className={styles.infoLabel}>Instalacion (year 1)</span>
+                <span className={styles.infoValue}>{formatCurrency(installment)}/mes</span>
+              </div>
+            )}
+            <div className={styles.infoItem}>
+              <span className={styles.infoLabel}>Total mensual</span>
+              <span className={styles.infoValue} style={{ fontWeight: 700 }}>{formatCurrency(sub.monthlyPrice + installment)}/mes</span>
             </div>
             <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Fin</span>
+              <span className={styles.infoLabel}>Periodo</span>
               <span className={styles.infoValue}>
-                {formatDate(sub.endDate)}
+                {formatDate(sub.startDate)} - {formatDate(sub.endDate)}
                 {isExpiringSoon && <span className={styles.expiringTag}> ({daysLeft} dias)</span>}
               </span>
             </div>
