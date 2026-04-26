@@ -16,7 +16,12 @@
   border-color: var(--color-accent);
 }
 
+.toggle:active .icon {
+  transform: rotate(180deg);
+}
+
 .icon {
   font-size: var(--text-lg);
   line-height: 1;
+  transition: transform var(--transition-normal);
 }

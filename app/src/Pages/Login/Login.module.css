@@ -5,6 +5,7 @@
   padding: var(--space-2xl);
   box-shadow: var(--shadow-lg);
   position: relative;
+  animation: fadeInScale 0.4s ease both;
 }
 
 .themeToggleWrapper {
