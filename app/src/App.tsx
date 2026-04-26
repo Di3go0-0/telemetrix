@@ -1,9 +1,16 @@
+import { RouterProvider } from 'react-router';
+import { ThemeProvider } from './Contexts/Theme';
+import { AuthProvider } from './Contexts/Auth';
+import { router } from './Router';
+
 function App() {
   return (
-    <div>
-      <h1>Telemetrix</h1>
-    </div>
-  )
+    <ThemeProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </ThemeProvider>
+  );
 }
 
-export default App
+export default App;
