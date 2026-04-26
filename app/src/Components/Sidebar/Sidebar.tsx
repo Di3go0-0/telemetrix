@@ -47,6 +47,7 @@ export const Sidebar = ({ collapsed, onToggle }: Props) => {
           <NavLink
             key={item.path}
             to={item.path}
+            end
             className={({ isActive }) =>
               `${styles.navItem} ${isActive ? styles.active : ''}`
             }
