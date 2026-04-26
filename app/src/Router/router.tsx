@@ -14,6 +14,8 @@ import { TelecomDashboard } from '../Pages/Telecom/TelecomDashboard';
 import { AntennaDetail } from '../Pages/Telecom/AntennaDetail';
 import { Maintenance } from '../Pages/Telecom/Maintenance';
 
+import { Subscription } from '../Pages/Subscription';
+
 import { FishFarmDashboard } from '../Pages/FishFarm/FishFarmDashboard';
 import { PondDetail } from '../Pages/FishFarm/PondDetail';
 import { AIReports } from '../Pages/FishFarm/AIReports';
@@ -80,6 +82,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['telecom']}>
             <Maintenance />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'subscription',
+        element: (
+          <ProtectedRoute allowedRoles={['telecom', 'fishfarm-normal', 'fishfarm-premium']}>
+            <Subscription />
           </ProtectedRoute>
         ),
       },
