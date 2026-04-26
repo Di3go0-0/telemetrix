@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -8,6 +9,7 @@ import { ChartCard } from '../../../Components/ChartCard';
 import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
 import { Card } from '../../../Components/Card';
+import { Button } from '../../../Components/Button';
 import { useAuth } from '../../../Contexts/Auth';
 import { mockFishFarm, mockFishFarmAlerts } from '../../../Data';
 import { formatNumber } from '../../../Utils';
@@ -52,6 +54,7 @@ export const FishFarmDashboard = () => {
   const totalCapacity = ponds.reduce((sum, p) => sum + p.capacity, 0);
   const activeAlerts = mockFishFarmAlerts.filter((a) => !a.acknowledged).length;
   const isPremium = user?.role === 'fishfarm-premium';
+  const [detail, setDetail] = useState<'ponds' | 'stock' | 'capacity' | 'alerts' | null>(null);
 
   const tempData = ponds[0].temperatureHistory.map((point, i) => {
     const entry: Record<string, string | number> = { timestamp: point.timestamp.slice(5) };
@@ -75,10 +78,18 @@ export const FishFarmDashboard = () => {
       <p className={styles.farmName}>{farm.name} - {farm.location}</p>
 
       <div className={styles.statsGrid}>
-        <StatCard title="Estanques" value={ponds.length} variant="default" />
-        <StatCard title="Stock Total" value={formatNumber(totalStock)} variant="success" />
-        <StatCard title="Capacidad" value={`${Math.round((totalStock / totalCapacity) * 100)}%`} variant="default" />
-        <StatCard title="Alertas Activas" value={activeAlerts} variant="warning" />
+        <div onClick={() => setDetail('ponds')} className={styles.clickable}>
+          <StatCard title="Estanques" value={ponds.length} variant="default" />
+        </div>
+        <div onClick={() => setDetail('stock')} className={styles.clickable}>
+          <StatCard title="Stock Total" value={formatNumber(totalStock)} variant="success" />
+        </div>
+        <div onClick={() => setDetail('capacity')} className={styles.clickable}>
+          <StatCard title="Capacidad" value={`${Math.round((totalStock / totalCapacity) * 100)}%`} variant="default" />
+        </div>
+        <div onClick={() => setDetail('alerts')} className={styles.clickable}>
+          <StatCard title="Alertas Activas" value={activeAlerts} variant="warning" />
+        </div>
       </div>
 
       <div className={styles.pondsGrid}>
@@ -210,6 +221,90 @@ export const FishFarmDashboard = () => {
           ))}
         </div>
       </div>
+
+      {detail && (
+        <div className={styles.modalOverlay} onClick={() => setDetail(null)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            {detail === 'ponds' && (
+              <>
+                <h3 className={styles.modalTitle}>Estanques</h3>
+                <div className={styles.breakdownList}>
+                  {ponds.map((p) => (
+                    <div key={p.id} className={styles.breakdownRow} onClick={() => { setDetail(null); navigate(`/app/fishfarm/pond/${p.id}`); }}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{p.name}</span>
+                        <span className={styles.breakdownMeta}>{p.species} - {formatNumber(p.currentStock)} peces</span>
+                      </div>
+                      <StatusIndicator status={p.status} />
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {detail === 'stock' && (
+              <>
+                <h3 className={styles.modalTitle}>Stock por Estanque</h3>
+                <div className={styles.modalTotal}>
+                  <span>Total</span>
+                  <strong>{formatNumber(totalStock)} peces</strong>
+                </div>
+                <div className={styles.breakdownList}>
+                  {ponds.map((p) => (
+                    <div key={p.id} className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{p.name}</span>
+                        <span className={styles.breakdownMeta}>{p.species} - Capacidad: {formatNumber(p.capacity)}</span>
+                      </div>
+                      <span className={styles.breakdownValue}>{formatNumber(p.currentStock)}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {detail === 'capacity' && (
+              <>
+                <h3 className={styles.modalTitle}>Ocupacion por Estanque</h3>
+                <div className={styles.breakdownList}>
+                  {ponds.map((p) => {
+                    const pct = Math.round((p.currentStock / p.capacity) * 100);
+                    return (
+                      <div key={p.id} className={styles.breakdownRow}>
+                        <div className={styles.breakdownInfo}>
+                          <span className={styles.breakdownName}>{p.name}</span>
+                          <span className={styles.breakdownMeta}>{formatNumber(p.currentStock)} / {formatNumber(p.capacity)}</span>
+                        </div>
+                        <span className={styles.breakdownValue}>{pct}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            {detail === 'alerts' && (
+              <>
+                <h3 className={styles.modalTitle}>Alertas Activas</h3>
+                <div className={styles.breakdownList}>
+                  {mockFishFarmAlerts.filter((a) => !a.acknowledged).map((a) => (
+                    <div key={a.id} className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>{a.title}</span>
+                        <span className={styles.breakdownMeta}>{a.message}</span>
+                      </div>
+                      <AlertBadge severity={a.severity} />
+                    </div>
+                  ))}
+                  {mockFishFarmAlerts.filter((a) => !a.acknowledged).length === 0 && (
+                    <p className={styles.emptyState}>Sin alertas activas</p>
+                  )}
+                </div>
+              </>
+            )}
+            <div className={styles.modalActions}>
+              <Button variant="secondary" onClick={() => setDetail(null)}>Cerrar</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
