@@ -9,7 +9,10 @@ import { ChartCard } from '../../../Components/ChartCard';
 import { DataTable } from '../../../Components/DataTable';
 import { ExportButton } from '../../../Components/ExportButton';
 import { Button } from '../../../Components/Button';
-import { mockClients, mockRevenueMetrics } from '../../../Data';
+import { StatusIndicator } from '../../../Components/StatusIndicator';
+import { AlertBadge } from '../../../Components/AlertBadge';
+import { Card } from '../../../Components/Card';
+import { mockClients, mockRevenueMetrics, mockTelecomTowers, mockTelecomAlerts, mockFishFarm, mockFishFarmAlerts } from '../../../Data';
 import { formatCurrency, formatPercent, formatPlanName } from '../../../Utils';
 import type { Client } from '../../../Types';
 import styles from './AdminDashboard.module.css';
@@ -92,6 +95,16 @@ export const AdminDashboard = () => {
   const activeClients = mockClients.filter((c) => c.status === 'active').length;
   const [detail, setDetail] = useState<DetailType>(null);
 
+  // Resumen operativo global
+  const allAlerts = [...mockTelecomAlerts, ...mockFishFarmAlerts];
+  const criticalGlobal = allAlerts.filter((a) => a.severity === 'critical' && !a.acknowledged).length;
+  const warningGlobal = allAlerts.filter((a) => a.severity === 'warning' && !a.acknowledged).length;
+  const towersOnline = mockTelecomTowers.filter((t) => t.overallStatus === 'online').length;
+  const towersTotal = mockTelecomTowers.length;
+  const pondsOk = mockFishFarm.ponds.filter((p) => p.status === 'online').length;
+  const pondsTotal = mockFishFarm.ponds.length;
+  const churningClients = mockClients.filter((c) => c.status === 'churning').length;
+
   const clientBreakdown = mockClients
     .filter((c) => c.status !== 'inactive')
     .map((c) => ({
@@ -129,6 +142,66 @@ export const AdminDashboard = () => {
         <div onClick={() => setDetail('churn')} className={styles.clickable}>
           <StatCard title="Tasa de Churn" value={formatPercent(metrics.churnRate)} change={-1.2} variant="danger" />
         </div>
+      </div>
+
+      <div className={styles.operationalGrid}>
+        <Card>
+          <h3 className={styles.opTitle}>Estado de Infraestructura</h3>
+          <div className={styles.opList}>
+            <div className={styles.opRow}>
+              <span className={styles.opLabel}>Torres Telecom</span>
+              <span className={styles.opValue}>
+                <StatusIndicator status={towersOnline === towersTotal ? 'online' : 'degraded'} label={`${towersOnline}/${towersTotal} en linea`} />
+              </span>
+            </div>
+            <div className={styles.opRow}>
+              <span className={styles.opLabel}>Estanques Piscifactoria</span>
+              <span className={styles.opValue}>
+                <StatusIndicator status={pondsOk === pondsTotal ? 'online' : 'degraded'} label={`${pondsOk}/${pondsTotal} en linea`} />
+              </span>
+            </div>
+            <div className={styles.opRow}>
+              <span className={styles.opLabel}>Clientes en Riesgo</span>
+              <span className={`${styles.opValue} ${churningClients > 0 ? styles.opWarn : ''}`}>{churningClients}</span>
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className={styles.opTitle}>Alertas Globales</h3>
+          <div className={styles.opList}>
+            <div className={styles.opRow}>
+              <AlertBadge severity="critical" />
+              <span className={styles.opValue}>{criticalGlobal} sin atender</span>
+            </div>
+            <div className={styles.opRow}>
+              <AlertBadge severity="warning" />
+              <span className={styles.opValue}>{warningGlobal} sin atender</span>
+            </div>
+            <div className={styles.opRow}>
+              <span className={styles.opLabel}>Total alertas</span>
+              <span className={styles.opValue}>{allAlerts.length}</span>
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <h3 className={styles.opTitle}>Clientes por Estado</h3>
+          <div className={styles.opList}>
+            <div className={styles.opRow}>
+              <span className={`${styles.statusBadge} ${styles.statusActive}`}>Activos</span>
+              <span className={styles.opValue}>{mockClients.filter((c) => c.status === 'active').length}</span>
+            </div>
+            <div className={styles.opRow}>
+              <span className={`${styles.statusBadge} ${styles.statusChurning}`}>En riesgo</span>
+              <span className={styles.opValue}>{mockClients.filter((c) => c.status === 'churning').length}</span>
+            </div>
+            <div className={styles.opRow}>
+              <span className={`${styles.statusBadge} ${styles.statusInactive}`}>Inactivos</span>
+              <span className={styles.opValue}>{mockClients.filter((c) => c.status === 'inactive').length}</span>
+            </div>
+          </div>
+        </Card>
       </div>
 
       <div className={styles.chartsGrid}>

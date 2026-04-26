@@ -28,6 +28,47 @@
   gap: var(--space-md);
 }
 
+.operationalGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+}
+
+.opTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.opList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.opRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.opLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.opValue {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.opWarn {
+  color: var(--color-warning);
+}
+
 .chartsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -201,7 +242,8 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .chartsGrid {
+  .chartsGrid,
+  .operationalGrid {
     grid-template-columns: 1fr;
   }
 }
