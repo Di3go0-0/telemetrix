@@ -1,0 +1,215 @@
+import { useNavigate } from 'react-router';
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, AreaChart, Area,
+} from 'recharts';
+import { StatCard } from '../../../Components/StatCard';
+import { ChartCard } from '../../../Components/ChartCard';
+import { StatusIndicator } from '../../../Components/StatusIndicator';
+import { AlertBadge } from '../../../Components/AlertBadge';
+import { Card } from '../../../Components/Card';
+import { useAuth } from '../../../Contexts/Auth';
+import { mockFishFarm, mockFishFarmAlerts } from '../../../Data';
+import { formatNumber } from '../../../Utils';
+import styles from './FishFarmDashboard.module.css';
+
+const tooltipStyle = {
+  background: 'var(--color-surface)',
+  border: '1px solid var(--color-border)',
+  borderRadius: '8px',
+};
+
+const chartColors = [
+  'var(--color-chart-1)', 'var(--color-chart-2)', 'var(--color-chart-3)',
+  'var(--color-chart-4)', 'var(--color-chart-5)',
+];
+
+const qualityScore = (pond: typeof mockFishFarm.ponds[0]) => {
+  let score = 100;
+  if (pond.waterQuality.oxygen < 5) score -= 30;
+  else if (pond.waterQuality.oxygen < 6) score -= 15;
+  if (pond.waterQuality.temperature > 20) score -= 20;
+  else if (pond.waterQuality.temperature > 18) score -= 10;
+  if (pond.waterQuality.ph < 6.5 || pond.waterQuality.ph > 8.5) score -= 15;
+  if (pond.waterQuality.turbidity > 30) score -= 15;
+  else if (pond.waterQuality.turbidity > 20) score -= 5;
+  if (pond.waterQuality.ammonia > 0.05) score -= 10;
+  return Math.max(0, score);
+};
+
+const scoreClass = (score: number) => {
+  if (score >= 80) return styles.scoreGood;
+  if (score >= 60) return styles.scoreWarn;
+  return styles.scoreBad;
+};
+
+export const FishFarmDashboard = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const farm = mockFishFarm;
+  const ponds = farm.ponds;
+  const totalStock = ponds.reduce((sum, p) => sum + p.currentStock, 0);
+  const totalCapacity = ponds.reduce((sum, p) => sum + p.capacity, 0);
+  const activeAlerts = mockFishFarmAlerts.filter((a) => !a.acknowledged).length;
+  const isPremium = user?.role === 'fishfarm-premium';
+
+  const tempData = ponds[0].temperatureHistory.map((point, i) => {
+    const entry: Record<string, string | number> = { timestamp: point.timestamp.slice(5) };
+    ponds.forEach((pond) => {
+      entry[pond.name] = pond.temperatureHistory[i]?.value ?? 0;
+    });
+    return entry;
+  });
+
+  const oxygenData = ponds[0].oxygenHistory.map((point, i) => {
+    const entry: Record<string, string | number> = { timestamp: point.timestamp.slice(5) };
+    ponds.forEach((pond) => {
+      entry[pond.name] = pond.oxygenHistory[i]?.value ?? 0;
+    });
+    return entry;
+  });
+
+  return (
+    <div className={styles.dashboard}>
+      <h1 className={styles.pageTitle}>Monitoreo Piscifactoria</h1>
+      <p className={styles.farmName}>{farm.name} - {farm.location}</p>
+
+      <div className={styles.statsGrid}>
+        <StatCard title="Estanques" value={ponds.length} variant="default" />
+        <StatCard title="Stock Total" value={formatNumber(totalStock)} variant="success" />
+        <StatCard title="Capacidad" value={`${Math.round((totalStock / totalCapacity) * 100)}%`} variant="default" />
+        <StatCard title="Alertas Activas" value={activeAlerts} variant="warning" />
+      </div>
+
+      <div className={styles.pondsGrid}>
+        {ponds.map((pond) => {
+          const score = qualityScore(pond);
+          return (
+            <Card key={pond.id}>
+              <div
+                className={styles.pondCard}
+                onClick={() => navigate(`/fishfarm/pond/${pond.id}`)}
+              >
+                <div className={styles.pondHeader}>
+                  <div>
+                    <h3 className={styles.pondName}>{pond.name}</h3>
+                    <span className={styles.pondSpecies}>{pond.species}</span>
+                  </div>
+                  <StatusIndicator status={pond.status} />
+                </div>
+
+                <div className={styles.pondScore}>
+                  <span className={`${styles.scoreValue} ${scoreClass(score)}`}>{score}</span>
+                  <span className={styles.scoreLabel}>Calidad</span>
+                </div>
+
+                <div className={styles.pondMetrics}>
+                  <div className={styles.pondMetric}>
+                    <span className={styles.metricLabel}>Temp</span>
+                    <span className={styles.metricValue}>{pond.waterQuality.temperature}°C</span>
+                  </div>
+                  <div className={styles.pondMetric}>
+                    <span className={styles.metricLabel}>O₂</span>
+                    <span className={styles.metricValue}>{pond.waterQuality.oxygen} mg/L</span>
+                  </div>
+                  <div className={styles.pondMetric}>
+                    <span className={styles.metricLabel}>pH</span>
+                    <span className={styles.metricValue}>{pond.waterQuality.ph}</span>
+                  </div>
+                  <div className={styles.pondMetric}>
+                    <span className={styles.metricLabel}>Stock</span>
+                    <span className={styles.metricValue}>{formatNumber(pond.currentStock)}</span>
+                  </div>
+                </div>
+
+                {pond.alerts.length > 0 && (
+                  <div className={styles.pondAlerts}>
+                    {pond.alerts.map((a) => (
+                      <AlertBadge key={a.id} severity={a.severity} label={a.title} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className={styles.chartsGrid}>
+        <ChartCard title="Temperatura" subtitle="°C - ultimos 30 dias">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={tempData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+              <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={11} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={11} />
+              <Tooltip contentStyle={tooltipStyle} />
+              {ponds.map((pond, i) => (
+                <Line key={pond.id} type="monotone" dataKey={pond.name} stroke={chartColors[i]} strokeWidth={2} dot={false} />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard title="Oxigeno Disuelto" subtitle="mg/L - ultimos 30 dias">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={oxygenData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+              <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={11} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={11} />
+              <Tooltip contentStyle={tooltipStyle} />
+              {ponds.map((pond, i) => (
+                <Area key={pond.id} type="monotone" dataKey={pond.name} stroke={chartColors[i]} fill={chartColors[i]} fillOpacity={0.08} strokeWidth={2} />
+              ))}
+            </AreaChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      </div>
+
+      {isPremium && (
+        <Card>
+          <div className={styles.premiumBanner} onClick={() => navigate('/fishfarm/ai-reports')}>
+            <div>
+              <h3 className={styles.premiumTitle}>Reportes AI Disponibles</h3>
+              <p className={styles.premiumDesc}>Analisis inteligente de tu ultima crianza con recomendaciones personalizadas</p>
+            </div>
+            <span className={styles.premiumArrow}>&rarr;</span>
+          </div>
+        </Card>
+      )}
+
+      {!isPremium && (
+        <Card>
+          <div className={styles.upgradeBanner}>
+            <div>
+              <h3 className={styles.upgradeTitle}>Desbloquea Reportes AI</h3>
+              <p className={styles.upgradeDesc}>Actualiza a Premium para obtener analisis con inteligencia artificial y recomendaciones de optimizacion</p>
+            </div>
+            <span className={styles.upgradeBadge}>Premium</span>
+          </div>
+        </Card>
+      )}
+
+      <div className={styles.alertsSection}>
+        <h2 className={styles.sectionTitle}>Alertas Recientes</h2>
+        <div className={styles.alertsList}>
+          {mockFishFarmAlerts.map((alert) => (
+            <Card key={alert.id} padding="sm">
+              <div className={styles.alertItem}>
+                <div className={styles.alertLeft}>
+                  <AlertBadge severity={alert.severity} />
+                  <div>
+                    <p className={styles.alertTitle}>{alert.title}</p>
+                    <p className={styles.alertMsg}>{alert.message}</p>
+                  </div>
+                </div>
+                <span className={styles.alertTime}>
+                  {new Date(alert.timestamp).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
