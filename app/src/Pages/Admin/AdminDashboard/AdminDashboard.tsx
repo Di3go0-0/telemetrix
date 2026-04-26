@@ -19,6 +19,9 @@ const tooltipStyle = {
   borderRadius: '8px',
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const currencyFormatter = (v: any) => formatCurrency(Number(v ?? 0));
+
 const planBadgeClass = (plan: string) => {
   const map: Record<string, string> = {
     normal: styles.planNormal,
@@ -101,7 +104,7 @@ export const AdminDashboard = () => {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={12} />
               <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`} />
-              <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: 'var(--color-text-primary)' }} />
+              <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: 'var(--color-text-primary)' }} formatter={currencyFormatter} />
               <Line type="monotone" dataKey="value" stroke="var(--color-chart-1)" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -124,7 +127,7 @@ export const AdminDashboard = () => {
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={tooltipStyle} />
+              <Tooltip contentStyle={tooltipStyle} formatter={currencyFormatter} />
             </PieChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -135,7 +138,7 @@ export const AdminDashboard = () => {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="plan" stroke="var(--color-text-muted)" fontSize={12} />
               <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`} />
-              <Tooltip contentStyle={tooltipStyle} />
+              <Tooltip contentStyle={tooltipStyle} formatter={currencyFormatter} />
               <Bar dataKey="amount" radius={[4, 4, 0, 0]}>
                 {metrics.revenueByPlan.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
