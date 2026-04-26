@@ -36,6 +36,36 @@ bun run build
 bun run preview
 ```
 
+## Despliegue con Docker
+
+Requiere [Docker](https://docs.docker.com/get-docker/) y Docker Compose.
+
+**Levantar:**
+
+```bash
+docker compose up -d --build
+```
+
+La app queda en `http://localhost:3000`
+
+**Ver logs:**
+
+```bash
+docker compose logs -f
+```
+
+**Detener:**
+
+```bash
+docker compose down
+```
+
+**Detener y eliminar imagen:**
+
+```bash
+docker compose down --rmi all
+```
+
 ## Estructura del Proyecto
 
 ```
