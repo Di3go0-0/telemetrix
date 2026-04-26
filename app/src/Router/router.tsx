@@ -8,8 +8,9 @@ import { NotFound } from '../Pages/NotFound/NotFound';
 import { DashboardLayout } from '../Layouts/DashboardLayout/DashboardLayout';
 
 import { AdminDashboard } from '../Pages/Admin/AdminDashboard';
-import { ClientsList } from '../Pages/Admin/ClientsList';
 import { ClientDetail } from '../Pages/Admin/ClientDetail';
+import { UserManagement } from '../Pages/Admin/UserManagement';
+import { TechnicianManagement } from '../Pages/Admin/TechnicianManagement';
 
 import { TelecomDashboard } from '../Pages/Telecom/TelecomDashboard';
 import { AntennaDetail } from '../Pages/Telecom/AntennaDetail';
@@ -18,9 +19,12 @@ import { Maintenance } from '../Pages/Telecom/Maintenance';
 import { Subscription } from '../Pages/Subscription';
 import { Profile } from '../Pages/Profile';
 
+import { TechnicianDashboard } from '../Pages/Technician/TechnicianDashboard';
+import { MaintenanceLog } from '../Pages/MaintenanceLog';
 import { FishFarmDashboard } from '../Pages/FishFarm/FishFarmDashboard';
 import { PondDetail } from '../Pages/FishFarm/PondDetail';
 import { AIReports } from '../Pages/FishFarm/AIReports';
+import { ROIReports } from '../Pages/ROIReports';
 
 export const router = createBrowserRouter([
   {
@@ -52,10 +56,18 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin/clients',
+        path: 'admin/users',
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
-            <ClientsList />
+            <UserManagement />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/technicians',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <TechnicianManagement />
           </ProtectedRoute>
         ),
       },
@@ -104,6 +116,30 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['telecom', 'fishfarm-normal', 'fishfarm-premium']}>
             <Subscription />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'maintenance-log',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'telecom', 'fishfarm-premium']}>
+            <MaintenanceLog />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'technician',
+        element: (
+          <ProtectedRoute allowedRoles={['technician']}>
+            <TechnicianDashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'roi-reports',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'telecom', 'fishfarm-normal', 'fishfarm-premium']}>
+            <ROIReports />
           </ProtectedRoute>
         ),
       },

@@ -16,8 +16,13 @@ export const formatPercent = (value: number): string => {
 };
 
 export const formatPlanName = (plan: string): string => {
-  const labels: Record<string, string> = { normal: 'Normal', premium: 'AI' };
+  const labels: Record<string, string> = { normal: 'Normal', premium: 'AI', basic: 'Basico', plus: 'Plus' };
   return labels[plan] ?? plan;
+};
+
+export const formatTierName = (tier: string, aiAddon: boolean): string => {
+  const base = tier === 'plus' ? 'Plus' : 'Basico';
+  return aiAddon ? `${base} + AI` : base;
 };
 
 export const formatDate = (dateStr: string): string => {

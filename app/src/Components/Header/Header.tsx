@@ -17,6 +17,7 @@ export const Header = ({ onMenuToggle }: Props) => {
       telecom: 'Telecomunicaciones',
       'fishfarm-normal': 'Piscifactoria',
       'fishfarm-premium': 'Piscifactoria AI',
+      technician: 'Tecnico',
     };
     return labels[user.role] ?? user.role;
   };

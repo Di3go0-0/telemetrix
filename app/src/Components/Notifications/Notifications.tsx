@@ -1,13 +1,25 @@
 import { useState, useRef, useEffect } from 'react';
 import { AlertBadge } from '../AlertBadge';
 import { useAuth } from '../../Contexts/Auth';
-import { mockTelecomAlerts, mockFishFarmAlerts } from '../../Data';
+import { mockTelecomAlerts, mockFishFarmAlerts, mockWorkOrders } from '../../Data';
 import type { Alert } from '../../Types';
 import styles from './Notifications.module.css';
+
+const workOrderAlerts: Alert[] = mockWorkOrders
+  .filter((wo) => wo.status === 'pending' && wo.assignedTechnicianId === 'tech-001')
+  .map((wo) => ({
+    id: `wo-alert-${wo.id}`,
+    title: `Nueva orden: ${wo.title}`,
+    message: `${wo.clientName} - ${wo.siteName} - ${wo.scheduledDate}`,
+    severity: wo.priority === 'high' ? 'critical' as const : 'warning' as const,
+    timestamp: `${wo.scheduledDate}T08:00:00`,
+    acknowledged: false,
+  }));
 
 const getAlertsForRole = (role: string): Alert[] => {
   if (role === 'admin') return [...mockTelecomAlerts, ...mockFishFarmAlerts];
   if (role === 'telecom') return mockTelecomAlerts;
+  if (role === 'technician') return workOrderAlerts;
   return mockFishFarmAlerts;
 };
 
