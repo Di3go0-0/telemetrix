@@ -1,1 +1,1 @@
-
+export * from './AntennaDetail';
