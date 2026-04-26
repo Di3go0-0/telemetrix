@@ -4,7 +4,8 @@ import styles from './DataTable.module.css';
 interface Column<T> {
   key: keyof T & string;
   header: string;
-  render?: (value: T[keyof T], row: T) => ReactNode;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  render?: (value: any, row: T) => ReactNode;
   sortable?: boolean;
 }
 
@@ -14,7 +15,8 @@ interface Props<T> {
   onRowClick?: (row: T) => void;
 }
 
-export const DataTable = <T extends Record<string, unknown>>({
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const DataTable = <T extends Record<string, any>>({
   data,
   columns,
   onRowClick,
