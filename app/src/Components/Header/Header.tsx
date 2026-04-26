@@ -1,5 +1,6 @@
 import { useAuth } from '../../Contexts/Auth';
 import { ThemeToggle } from '../ThemeToggle';
+import { Notifications } from '../Notifications';
 import styles from './Header.module.css';
 
 interface Props {
@@ -15,7 +16,7 @@ export const Header = ({ onMenuToggle }: Props) => {
       admin: 'Administrador',
       telecom: 'Telecomunicaciones',
       'fishfarm-normal': 'Piscifactoria',
-      'fishfarm-premium': 'Piscifactoria Premium',
+      'fishfarm-premium': 'Piscifactoria AI',
     };
     return labels[user.role] ?? user.role;
   };
@@ -32,6 +33,7 @@ export const Header = ({ onMenuToggle }: Props) => {
 
       <div className={styles.right}>
         <span className={styles.roleBadge}>{getRoleBadge()}</span>
+        <Notifications />
         <ThemeToggle />
       </div>
     </header>
