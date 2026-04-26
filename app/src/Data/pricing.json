@@ -1,0 +1,75 @@
+{
+  "currency": "COP",
+  "contractYears": 1,
+
+  "plans": {
+    "basic": {
+      "name": "Basico",
+      "description": "Monitoreo 24/7 + mantenimiento de sensores Telemetrix",
+      "pricePerSite": 350000,
+      "includes": [
+        "Dashboard personalizado",
+        "Monitoreo en tiempo real 24/7",
+        "Alertas y notificaciones",
+        "Mantenimiento de sensores Telemetrix",
+        "Historial de datos 30 dias",
+        "Soporte por email"
+      ]
+    },
+    "plus": {
+      "name": "Plus",
+      "description": "Basico + mantenimiento de infraestructura del cliente",
+      "pricePerSite": 580000,
+      "includes": [
+        "Todo lo del plan Basico",
+        "Mantenimiento de instalaciones del cliente",
+        "Tecnicos para torres/estanques",
+        "Dashboard de mantenimiento",
+        "Soporte prioritario 24/7",
+        "Reportes de mantenimiento"
+      ]
+    }
+  },
+
+  "addons": {
+    "ai": {
+      "name": "AI",
+      "description": "Reportes con inteligencia artificial, predicciones y recomendaciones",
+      "pricePerSite": 200000,
+      "includes": [
+        "Reportes AI mensuales",
+        "Predicciones inteligentes",
+        "Recomendaciones de optimizacion",
+        "Analisis de recursos"
+      ]
+    }
+  },
+
+  "installation": {
+    "description": "Costo de instalacion de sensores - se cobra solo el primer year, dividido en 12 cuotas",
+    "perSite": 1200000,
+    "installments": 12,
+    "note": "A partir del segundo year solo se cobra la plataforma"
+  },
+
+  "examples": {
+    "basic4sites_year1": {
+      "label": "Basico - 4 sitios - Primer year",
+      "platform": "350000 x 4 = 1.400.000/mes",
+      "installation": "1.200.000 x 4 / 12 = 400.000/mes",
+      "total": "1.800.000/mes"
+    },
+    "basic4sites_year2": {
+      "label": "Basico - 4 sitios - Segundo year en adelante",
+      "platform": "350000 x 4 = 1.400.000/mes",
+      "installation": "0",
+      "total": "1.400.000/mes"
+    },
+    "plus3sites_ai_year1": {
+      "label": "Plus + AI - 3 sitios - Primer year",
+      "platform": "(580000 + 200000) x 3 = 2.340.000/mes",
+      "installation": "1.200.000 x 3 / 12 = 300.000/mes",
+      "total": "2.640.000/mes"
+    }
+  }
+}

@@ -3,3 +3,7 @@ export * from './mockAdmin';
 export * from './mockTelecom';
 export * from './mockFishFarm';
 export * from './mockAIReports';
+export * from './mockROI';
+export * from './mockMaintenance';
+export * from './mockInvoices';
+export * from './pricing';
