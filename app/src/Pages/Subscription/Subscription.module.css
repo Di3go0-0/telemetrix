@@ -236,4 +236,12 @@
   .grid {
     grid-template-columns: 1fr;
   }
+
+  .planPrice {
+    font-size: var(--text-2xl);
+  }
+
+  .actions {
+    flex-direction: column;
+  }
 }

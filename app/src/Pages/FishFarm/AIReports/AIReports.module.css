@@ -331,4 +331,14 @@
   .monthSelector {
     flex-wrap: wrap;
   }
+
+  .headerRow {
+    flex-direction: column;
+  }
+
+  .scoreCircle {
+    width: 100px;
+    height: 100px;
+    min-width: 100px;
+  }
 }

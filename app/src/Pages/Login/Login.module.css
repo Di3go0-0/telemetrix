@@ -110,3 +110,19 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--space-lg);
+  }
+
+  .logo {
+    width: 48px;
+    height: 48px;
+    font-size: var(--text-xl);
+  }
+
+  .title {
+    font-size: var(--text-xl);
+  }
+}

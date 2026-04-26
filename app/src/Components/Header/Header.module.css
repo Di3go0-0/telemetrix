@@ -59,4 +59,14 @@
   .menuBtn {
     display: flex;
   }
+
+  .right {
+    gap: var(--space-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .roleBadge {
+    display: none;
+  }
 }
