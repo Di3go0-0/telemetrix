@@ -21,7 +21,7 @@ export const DashboardLayout = () => {
   return (
     <div className={styles.layout}>
       {isMobile && mobileOpen && (
-        <div className={styles.overlay} onClick={() => setMobileOpen(false)} />
+        <div className={styles.overlay} onClick={() => setMobileOpen(false)} aria-hidden="true" />
       )}
 
       <div className={`${styles.sidebarWrapper} ${isMobile && !mobileOpen ? styles.hidden : ''}`}>

@@ -32,17 +32,17 @@ export const Sidebar = ({ collapsed, onToggle }: Props) => {
   const filteredItems = navItems.filter((item) => item.roles.includes(user.role));
 
   return (
-    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''}`}>
+    <aside className={`${styles.sidebar} ${collapsed ? styles.collapsed : ''}`} aria-label="Navegacion principal">
       <div className={styles.brand}>
-        <span className={styles.logo}>T</span>
+        <span className={styles.logo} aria-hidden="true">T</span>
         {!collapsed && <span className={styles.brandName}>Telemetrix</span>}
       </div>
 
-      <button className={styles.collapseBtn} onClick={onToggle} aria-label="Toggle sidebar">
+      <button className={styles.collapseBtn} onClick={onToggle} aria-label={collapsed ? 'Expandir menu' : 'Colapsar menu'}>
         {collapsed ? '\u276F' : '\u276E'}
       </button>
 
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="Menu principal">
         {filteredItems.map((item) => (
           <NavLink
             key={item.path}
@@ -50,8 +50,9 @@ export const Sidebar = ({ collapsed, onToggle }: Props) => {
             className={({ isActive }) =>
               `${styles.navItem} ${isActive ? styles.active : ''}`
             }
+            aria-label={item.label}
           >
-            <span className={styles.navIcon}>{item.icon}</span>
+            <span className={styles.navIcon} aria-hidden="true">{item.icon}</span>
             {!collapsed && <span className={styles.navLabel}>{item.label}</span>}
           </NavLink>
         ))}
