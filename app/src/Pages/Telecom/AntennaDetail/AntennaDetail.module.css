@@ -12,9 +12,7 @@
   color: var(--color-text-muted);
 }
 
-.breadcrumb a {
-  color: var(--color-accent);
-}
+.breadcrumb a { color: var(--color-accent); }
 
 .titleRow {
   display: flex;
@@ -33,10 +31,29 @@
   margin-top: var(--space-xs);
 }
 
-.metricsGrid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+.section {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-md);
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  padding-bottom: var(--space-xs);
+  border-bottom: 2px solid var(--color-accent-bg);
+}
+
+.subTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+}
+
+.metricsRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-sm);
 }
 
 .metric {
@@ -44,6 +61,7 @@
   flex-direction: column;
   gap: var(--space-xs);
   text-align: center;
+  padding: var(--space-xs);
 }
 
 .metricLabel {
@@ -54,26 +72,84 @@
 }
 
 .metricValue {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--color-text-primary);
 }
 
-.chartsGrid {
+.warn { color: var(--color-warning); }
+.danger { color: var(--color-danger); }
+
+.chartsRow {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: var(--space-md);
 }
 
-.alertsSection {
-  display: flex;
-  flex-direction: column;
+.infoRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-md);
 }
 
-.sectionTitle {
-  font-size: var(--text-lg);
+.accessLog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.accessEntry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+  font-size: var(--text-sm);
+}
+
+.accessTime {
+  color: var(--color-text-muted);
+  min-width: 120px;
+  font-size: var(--text-xs);
+}
+
+.accessPerson {
   font-weight: 600;
+  color: var(--color-text-primary);
+  min-width: 120px;
+}
+
+.accessAction {
+  color: var(--color-text-secondary);
+}
+
+.antennaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.antennaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+}
+
+.antennaName {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  min-width: 160px;
+}
+
+.antennaStat {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  min-width: 100px;
 }
 
 .alertsList {
@@ -86,10 +162,6 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
-}
-
-.alertContent {
-  flex: 1;
 }
 
 .alertTitle {
@@ -112,18 +184,17 @@
   padding: var(--space-2xl);
 }
 
-@media (max-width: 1024px) {
-  .metricsGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 @media (max-width: 768px) {
-  .metricsGrid {
-    grid-template-columns: repeat(2, 1fr);
+  .chartsRow,
+  .infoRow {
+    grid-template-columns: 1fr;
   }
 
-  .chartsGrid {
-    grid-template-columns: 1fr;
+  .antennaRow {
+    flex-wrap: wrap;
+  }
+
+  .accessEntry {
+    flex-wrap: wrap;
   }
 }
