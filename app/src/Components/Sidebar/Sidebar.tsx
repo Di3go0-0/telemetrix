@@ -43,6 +43,7 @@ const LogOutIcon = () => (
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', path: '/app/admin', icon: <DashboardIcon />, roles: ['admin'] },
+  { label: 'Facturacion', path: '/app/admin/billing', icon: <CreditCardIcon />, roles: ['admin'] },
   { label: 'Empresas', path: '/app/admin/users', icon: <Icon d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />, roles: ['admin'] },
   { label: 'Tecnicos', path: '/app/admin/technicians', icon: <WrenchIcon />, roles: ['admin'] },
   { label: 'ROI', path: '/app/roi-reports', icon: <TrendUpIcon />, roles: ['admin'] },
@@ -53,11 +54,11 @@ const navItems: NavItem[] = [
   { label: 'ROI', path: '/app/roi-reports', icon: <TrendUpIcon />, roles: ['telecom'] },
   { label: 'Mi Plan', path: '/app/subscription', icon: <CreditCardIcon />, roles: ['telecom'] },
   { label: 'Ordenes', path: '/app/technician', icon: <WrenchIcon />, roles: ['technician'] },
-  { label: 'Dashboard', path: '/app/fishfarm', icon: <DashboardIcon />, roles: ['fishfarm-normal', 'fishfarm-premium'] },
-  { label: 'AI Reports', path: '/app/fishfarm/ai-reports', icon: <SparklesIcon />, roles: ['fishfarm-premium'] },
-  { label: 'Facturacion', path: '/app/maintenance-log', icon: <Icon d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6" />, roles: ['fishfarm-premium'] },
-  { label: 'ROI', path: '/app/roi-reports', icon: <TrendUpIcon />, roles: ['fishfarm-normal', 'fishfarm-premium'] },
-  { label: 'Mi Plan', path: '/app/subscription', icon: <CreditCardIcon />, roles: ['fishfarm-normal', 'fishfarm-premium'] },
+  { label: 'Dashboard', path: '/app/fishfarm', icon: <DashboardIcon />, roles: ['fishfarm', 'fishfarm-ai'] },
+  { label: 'AI Reports', path: '/app/fishfarm/ai-reports', icon: <SparklesIcon />, roles: ['fishfarm-ai'] },
+  { label: 'Facturacion', path: '/app/maintenance-log', icon: <Icon d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6" />, roles: ['fishfarm', 'fishfarm-ai'] },
+  { label: 'ROI', path: '/app/roi-reports', icon: <TrendUpIcon />, roles: ['fishfarm', 'fishfarm-ai'] },
+  { label: 'Mi Plan', path: '/app/subscription', icon: <CreditCardIcon />, roles: ['fishfarm', 'fishfarm-ai'] },
 ];
 
 interface Props {

@@ -54,7 +54,7 @@ export const FishFarmDashboard = () => {
   const totalStock = ponds.reduce((sum, p) => sum + p.currentStock, 0);
   const totalCapacity = ponds.reduce((sum, p) => sum + p.capacity, 0);
   const activeAlerts = mockFishFarmAlerts.filter((a) => !a.acknowledged).length;
-  const isPremium = user?.role === 'fishfarm-premium';
+  const isPremium = user?.role === 'fishfarm-ai';
   const [detail, setDetail] = useState<'ponds' | 'stock' | 'capacity' | 'alerts' | null>(null);
 
   const tempData = ponds[0].temperatureHistory.map((point, i) => {

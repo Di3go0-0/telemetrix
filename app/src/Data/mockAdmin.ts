@@ -1,5 +1,5 @@
 import type { Client, RevenueMetrics, Technician, WorkOrder } from '../Types';
-import { calculateMonthlyPrice } from './pricing';
+import { calculateMonthlyPrice, calculateStorageMonthly } from './pricing';
 
 export const mockTechnicians: Technician[] = [
   { id: 'tech-001', name: 'Carlos Ramirez', zone: 'Region Norte', phone: '+57 310 555 1234', speciality: 'Telecomunicaciones' },
@@ -84,11 +84,9 @@ export const mockClients: Client[] = [
     id: 'cli-001',
     name: 'TelcoNorte S.A.',
     type: 'telecom',
-    plan: 'normal',
     subscription: {
       id: 'sub-001',
       clientId: 'cli-001',
-      plan: 'normal',
       type: 'telecom',
       startDate: '2025-06-01',
       endDate: '2026-06-01',
@@ -98,17 +96,15 @@ export const mockClients: Client[] = [
     contactEmail: 'ops@telconorte.com',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'plus', aiAddon: false, sites: 4,
+    aiAddon: false, maintenanceAddon: true, platformSupportAddon: true, storageAddon: true, infraCount: 4, installations: 2, withDevices: true,
   },
   {
     id: 'cli-002',
     name: 'AquaSur Piscifactorias',
     type: 'fishfarm',
-    plan: 'normal',
     subscription: {
       id: 'sub-002',
       clientId: 'cli-002',
-      plan: 'normal',
       type: 'fishfarm',
       startDate: '2025-09-15',
       endDate: '2026-09-15',
@@ -118,17 +114,15 @@ export const mockClients: Client[] = [
     contactEmail: 'admin@aquasur.co',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'basic', aiAddon: false, sites: 5,
+    aiAddon: false, maintenanceAddon: false, platformSupportAddon: false, storageAddon: false, infraCount: 5, installations: 1, withDevices: false,
   },
   {
     id: 'cli-003',
     name: 'OceanFresh Premium',
     type: 'fishfarm',
-    plan: 'premium',
     subscription: {
       id: 'sub-003',
       clientId: 'cli-003',
-      plan: 'premium',
       type: 'fishfarm',
       startDate: '2025-03-01',
       endDate: '2026-03-01',
@@ -138,17 +132,15 @@ export const mockClients: Client[] = [
     contactEmail: 'tech@oceanfresh.com',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'plus', aiAddon: true, sites: 3,
+    aiAddon: true, maintenanceAddon: true, platformSupportAddon: true, storageAddon: true, infraCount: 3, installations: 1, withDevices: true,
   },
   {
     id: 'cli-004',
     name: 'RedSur Telecomunicaciones',
     type: 'telecom',
-    plan: 'premium',
     subscription: {
       id: 'sub-004',
       clientId: 'cli-004',
-      plan: 'premium',
       type: 'telecom',
       startDate: '2025-01-10',
       endDate: '2026-01-10',
@@ -158,17 +150,15 @@ export const mockClients: Client[] = [
     contactEmail: 'infra@redsur.net',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'plus', aiAddon: true, sites: 2,
+    aiAddon: true, maintenanceAddon: true, platformSupportAddon: true, storageAddon: true, infraCount: 2, installations: 3, withDevices: true,
   },
   {
     id: 'cli-005',
     name: 'Conecta Mobile',
     type: 'telecom',
-    plan: 'normal',
     subscription: {
       id: 'sub-005',
       clientId: 'cli-005',
-      plan: 'normal',
       type: 'telecom',
       startDate: '2025-11-01',
       endDate: '2026-11-01',
@@ -178,17 +168,15 @@ export const mockClients: Client[] = [
     contactEmail: 'soporte@conectamobile.com',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'plus', aiAddon: false, sites: 3,
+    aiAddon: false, maintenanceAddon: true, platformSupportAddon: false, storageAddon: false, infraCount: 3, installations: 1, withDevices: true,
   },
   {
     id: 'cli-006',
     name: 'PacificFish Ltda.',
     type: 'fishfarm',
-    plan: 'normal',
     subscription: {
       id: 'sub-006',
       clientId: 'cli-006',
-      plan: 'normal',
       type: 'fishfarm',
       startDate: '2025-07-20',
       endDate: '2026-07-20',
@@ -198,17 +186,15 @@ export const mockClients: Client[] = [
     contactEmail: 'operaciones@pacificfish.co',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'basic', aiAddon: false, sites: 4,
+    aiAddon: false, maintenanceAddon: false, platformSupportAddon: false, storageAddon: true, infraCount: 4, installations: 1, withDevices: false,
   },
   {
     id: 'cli-007',
     name: 'TowerLink Corp',
     type: 'telecom',
-    plan: 'normal',
     subscription: {
       id: 'sub-007',
       clientId: 'cli-007',
-      plan: 'normal',
       type: 'telecom',
       startDate: '2025-04-15',
       endDate: '2026-04-15',
@@ -218,17 +204,15 @@ export const mockClients: Client[] = [
     contactEmail: 'noc@towerlink.com',
     revenue: 0, // recalculado abajo
     status: 'churning',
-    tier: 'basic', aiAddon: false, sites: 2,
+    aiAddon: false, maintenanceAddon: false, platformSupportAddon: false, storageAddon: false, infraCount: 2, installations: 1, withDevices: true,
   },
   {
     id: 'cli-008',
     name: 'MarVerde Acuicultura',
     type: 'fishfarm',
-    plan: 'premium',
     subscription: {
       id: 'sub-008',
       clientId: 'cli-008',
-      plan: 'premium',
       type: 'fishfarm',
       startDate: '2025-08-01',
       endDate: '2026-08-01',
@@ -238,17 +222,15 @@ export const mockClients: Client[] = [
     contactEmail: 'cto@marverde.com',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'plus', aiAddon: true, sites: 4,
+    aiAddon: true, maintenanceAddon: true, platformSupportAddon: true, storageAddon: true, infraCount: 4, installations: 2, withDevices: true,
   },
   {
     id: 'cli-009',
     name: 'SignalWave S.A.',
     type: 'telecom',
-    plan: 'normal',
     subscription: {
       id: 'sub-009',
       clientId: 'cli-009',
-      plan: 'normal',
       type: 'telecom',
       startDate: '2025-02-01',
       endDate: '2026-02-01',
@@ -258,17 +240,15 @@ export const mockClients: Client[] = [
     contactEmail: 'admin@signalwave.net',
     revenue: 0, // recalculado abajo
     status: 'inactive',
-    tier: 'basic', aiAddon: false, sites: 3,
+    aiAddon: false, maintenanceAddon: false, platformSupportAddon: false, storageAddon: false, infraCount: 3, installations: 1, withDevices: true,
   },
   {
     id: 'cli-010',
     name: 'BioMar Solutions',
     type: 'fishfarm',
-    plan: 'premium',
     subscription: {
       id: 'sub-010',
       clientId: 'cli-010',
-      plan: 'premium',
       type: 'fishfarm',
       startDate: '2026-01-10',
       endDate: '2027-01-10',
@@ -278,24 +258,30 @@ export const mockClients: Client[] = [
     contactEmail: 'info@biomarsolutions.com',
     revenue: 0, // recalculado abajo
     status: 'active',
-    tier: 'basic', aiAddon: true, sites: 2,
+    aiAddon: true, maintenanceAddon: false, platformSupportAddon: false, storageAddon: true, infraCount: 2, installations: 1, withDevices: false,
   },
 ];
 
+// Helper para calcular el total mensual de un cliente (plataforma + addons + almacenamiento)
+const clientMonthly = (c: Client) => {
+  let total = calculateMonthlyPrice(c.aiAddon, c.maintenanceAddon, c.platformSupportAddon);
+  if (c.storageAddon) total += calculateStorageMonthly(c.infraCount);
+  return total;
+};
+
 // Recalcular precios de cada cliente segun pricing.json
 mockClients.forEach((c) => {
-  const monthly = calculateMonthlyPrice(c.tier, c.sites, c.aiAddon);
-  c.subscription.monthlyPrice = monthly;
-  c.revenue = monthly * 12;
+  c.subscription.monthlyPrice = clientMonthly(c);
+  c.revenue = c.subscription.monthlyPrice * 12;
 });
 
 // Revenue calculado dinamicamente desde clientes y pricing
 const activeForRevenue = mockClients.filter((c) => c.status !== 'inactive');
-const computedMRR = activeForRevenue.reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
-const telecomMRR = activeForRevenue.filter((c) => c.type === 'telecom').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
-const fishfarmMRR = activeForRevenue.filter((c) => c.type === 'fishfarm').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
-const basicMRR = activeForRevenue.filter((c) => c.tier === 'basic').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
-const plusMRR = activeForRevenue.filter((c) => c.tier === 'plus').reduce((s, c) => s + calculateMonthlyPrice(c.tier, c.sites, c.aiAddon), 0);
+const computedMRR = activeForRevenue.reduce((s, c) => s + clientMonthly(c), 0);
+const telecomMRR = activeForRevenue.filter((c) => c.type === 'telecom').reduce((s, c) => s + clientMonthly(c), 0);
+const fishfarmMRR = activeForRevenue.filter((c) => c.type === 'fishfarm').reduce((s, c) => s + clientMonthly(c), 0);
+const baseMRR = activeForRevenue.filter((c) => !c.aiAddon && !c.maintenanceAddon && !c.platformSupportAddon && !c.storageAddon).reduce((s, c) => s + clientMonthly(c), 0);
+const addonMRR = activeForRevenue.filter((c) => c.aiAddon || c.maintenanceAddon || c.platformSupportAddon || c.storageAddon).reduce((s, c) => s + clientMonthly(c), 0);
 
 // Historial con tendencia creciente pero con altibajos realistas
 const revenueVariations = [0.30, 0.38, 0.45, 0.52, 0.48, 0.55, 0.63, 0.58, 0.72, 0.68, 0.85, 1.0];
@@ -316,7 +302,7 @@ export const mockRevenueMetrics: RevenueMetrics = {
     { type: 'Piscifactorias', amount: fishfarmMRR },
   ],
   revenueByPlan: [
-    { plan: 'Basico', amount: basicMRR },
-    { plan: 'Plus', amount: plusMRR },
+    { plan: 'Solo Base', amount: baseMRR },
+    { plan: 'Base + Add-ons', amount: addonMRR },
   ],
 };

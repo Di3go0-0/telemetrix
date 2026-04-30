@@ -8,6 +8,7 @@ import { NotFound } from '../Pages/NotFound/NotFound';
 import { DashboardLayout } from '../Layouts/DashboardLayout/DashboardLayout';
 
 import { AdminDashboard } from '../Pages/Admin/AdminDashboard';
+import { BillingDashboard } from '../Pages/Admin/BillingDashboard';
 import { ClientDetail } from '../Pages/Admin/ClientDetail';
 import { UserManagement } from '../Pages/Admin/UserManagement';
 import { TechnicianManagement } from '../Pages/Admin/TechnicianManagement';
@@ -52,6 +53,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
             <AdminDashboard />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/billing',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <BillingDashboard />
           </ProtectedRoute>
         ),
       },
@@ -114,7 +123,7 @@ export const router = createBrowserRouter([
       {
         path: 'subscription',
         element: (
-          <ProtectedRoute allowedRoles={['telecom', 'fishfarm-normal', 'fishfarm-premium']}>
+          <ProtectedRoute allowedRoles={['telecom', 'fishfarm', 'fishfarm-ai']}>
             <Subscription />
           </ProtectedRoute>
         ),
@@ -122,7 +131,7 @@ export const router = createBrowserRouter([
       {
         path: 'maintenance-log',
         element: (
-          <ProtectedRoute allowedRoles={['admin', 'telecom', 'fishfarm-premium']}>
+          <ProtectedRoute allowedRoles={['admin', 'telecom', 'fishfarm', 'fishfarm-ai']}>
             <MaintenanceLog />
           </ProtectedRoute>
         ),
@@ -138,7 +147,7 @@ export const router = createBrowserRouter([
       {
         path: 'roi-reports',
         element: (
-          <ProtectedRoute allowedRoles={['admin', 'telecom', 'fishfarm-normal', 'fishfarm-premium']}>
+          <ProtectedRoute allowedRoles={['admin', 'telecom', 'fishfarm', 'fishfarm-ai']}>
             <ROIReports />
           </ProtectedRoute>
         ),
@@ -146,7 +155,7 @@ export const router = createBrowserRouter([
       {
         path: 'fishfarm',
         element: (
-          <ProtectedRoute allowedRoles={['fishfarm-normal', 'fishfarm-premium']}>
+          <ProtectedRoute allowedRoles={['fishfarm', 'fishfarm-ai']}>
             <FishFarmDashboard />
           </ProtectedRoute>
         ),
@@ -154,7 +163,7 @@ export const router = createBrowserRouter([
       {
         path: 'fishfarm/pond/:id',
         element: (
-          <ProtectedRoute allowedRoles={['fishfarm-normal', 'fishfarm-premium']}>
+          <ProtectedRoute allowedRoles={['fishfarm', 'fishfarm-ai']}>
             <PondDetail />
           </ProtectedRoute>
         ),
@@ -162,7 +171,7 @@ export const router = createBrowserRouter([
       {
         path: 'fishfarm/ai-reports',
         element: (
-          <ProtectedRoute allowedRoles={['fishfarm-premium']}>
+          <ProtectedRoute allowedRoles={['fishfarm-ai']}>
             <AIReports />
           </ProtectedRoute>
         ),

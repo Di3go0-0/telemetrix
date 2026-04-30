@@ -1,17 +1,11 @@
 import { useNavigate } from 'react-router';
 import { DataTable } from '../../../Components/DataTable';
 import { mockClients } from '../../../Data';
-import { formatCurrency } from '../../../Utils';
+import { formatCurrency, formatTierName } from '../../../Utils';
 import type { Client } from '../../../Types';
 import styles from './ClientsList.module.css';
 
-const planBadgeClass = (plan: string) => {
-  const map: Record<string, string> = {
-    normal: styles.planNormal,
-    premium: styles.planPremium,
-  };
-  return map[plan] ?? '';
-};
+const hasAddons = (c: Client) => c.aiAddon || c.maintenanceAddon || c.storageAddon || c.platformSupportAddon;
 
 const statusClass = (status: string) => {
   const map: Record<string, string> = {
@@ -36,11 +30,11 @@ const columns = [
     ),
   },
   {
-    key: 'plan' as const,
+    key: 'id' as const,
     header: 'Plan',
-    render: (val: Client['plan']) => (
-      <span className={`${styles.planBadge} ${planBadgeClass(val)}`}>
-        {val === 'premium' ? 'AI' : 'Normal'}
+    render: (_val: string, row: Client) => (
+      <span className={`${styles.planBadge} ${hasAddons(row) ? styles.planPremium : styles.planNormal}`}>
+        {formatTierName(row.aiAddon, row.maintenanceAddon, row.storageAddon, row.platformSupportAddon)}
       </span>
     ),
   },

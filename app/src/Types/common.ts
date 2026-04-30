@@ -29,15 +29,11 @@ export interface TimeSeriesPoint {
 export interface Subscription {
   id: string;
   clientId: string;
-  plan: 'normal' | 'premium';
   type: 'telecom' | 'fishfarm';
   startDate: string;
   endDate: string;
   monthlyPrice: number;
   status: 'active' | 'expired' | 'trial';
-  tier?: 'basic' | 'plus';
-  aiAddon?: boolean;
-  sites?: number;
 }
 
 export interface WorkOrder {

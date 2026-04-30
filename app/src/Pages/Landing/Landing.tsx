@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ThemeToggle } from '../../Components/ThemeToggle';
 import { Logo } from '../../Components/Logo';
-import { PRICING, INSTALLATION_INFO } from '../../Data';
+import { PRICING, INSTALLATION_INFO, ADDON_INFO } from '../../Data';
 import { formatCurrency } from '../../Utils';
 import styles from './Landing.module.css';
 
@@ -174,55 +174,82 @@ export const Landing = () => {
       <section className={styles.pricing} id="pricing">
         <div className={styles.sectionContent}>
           <h2 className={styles.sectionTitle}>Planes</h2>
-          <p className={styles.sectionSubtitle}>Precio por sitio/mes. Contrato anual. Instalacion de sensores: +{formatCurrency(INSTALLATION_INFO.perSite)}/sitio en {INSTALLATION_INFO.installments} cuotas (solo primer year).</p>
+          <p className={styles.sectionSubtitle}>Contrato anual. Instalacion de dispositivos desde {formatCurrency(INSTALLATION_INFO.withoutDevices)} pagados en {INSTALLATION_INFO.installments} cuotas (solo primer año). Descuentos por multiples instalaciones.</p>
           <div className={styles.pricingGrid}>
-            <div className={styles.pricingCard}>
-              <span className={styles.pricingPlan}>Basico</span>
-              <div className={styles.pricingPrice}>
-                <span className={styles.priceValue}>{formatCurrency(PRICING.basicPerSite)}</span>
-                <span className={styles.priceUnit}>/sitio/mes</span>
-              </div>
-              <ul className={styles.pricingFeatures}>
-                <li>Monitoreo en tiempo real 24/7</li>
-                <li>Alertas y notificaciones</li>
-                <li>Dashboard personalizado</li>
-                <li>Mantenimiento de sensores Telemetrix</li>
-                <li>Historial de datos 30 dias</li>
-                <li>Soporte por email</li>
-              </ul>
-              <Link to="/login" className={styles.pricingCta}>Comenzar</Link>
-            </div>
             <div className={`${styles.pricingCard} ${styles.pricingFeatured}`}>
-              <span className={styles.pricingBadge}>Recomendado</span>
-              <span className={styles.pricingPlan}>Plus</span>
+              <span className={styles.pricingBadge}>Plan Base</span>
+              <span className={styles.pricingPlan}>Monitoreo</span>
               <div className={styles.pricingPrice}>
-                <span className={styles.priceValue}>{formatCurrency(PRICING.plusPerSite)}</span>
-                <span className={styles.priceUnit}>/sitio/mes</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.platformMonthly)}</span>
+                <span className={styles.priceUnit}>/mes</span>
               </div>
               <ul className={styles.pricingFeatures}>
-                <li>Todo lo del plan Basico</li>
-                <li>Mantenimiento de instalaciones</li>
-                <li>Tecnicos para torres/estanques</li>
-                <li>Soporte prioritario 24/7</li>
-                <li>Reportes de mantenimiento</li>
+                <li>Instalacion de dispositivos en infraestructura</li>
+                <li>Plataforma de monitoreo 24/7</li>
+                <li>Dashboard personalizado</li>
+                <li>Alertas y notificaciones</li>
+                <li>Soporte tecnico de dispositivos IoT (segun garantia)</li>
+                <li>Precio fijo sin importar cantidad de antenas/estanques</li>
               </ul>
-              <Link to="/login" className={styles.pricingCtaFeatured}>Comenzar con Plus</Link>
+              <Link to="/login" className={styles.pricingCtaFeatured}>Comenzar</Link>
             </div>
             <div className={styles.pricingCard}>
               <span className={styles.pricingPlan}>Add-on AI</span>
               <div className={styles.pricingPrice}>
                 <span className={styles.priceFrom}>+</span>
-                <span className={styles.priceValue}>{formatCurrency(PRICING.aiAddonPerSite)}</span>
-                <span className={styles.priceUnit}>/sitio/mes</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.aiMonthly)}</span>
+                <span className={styles.priceUnit}>/mes</span>
               </div>
               <ul className={styles.pricingFeatures}>
-                <li>Compatible con Basico o Plus</li>
                 <li>Reportes AI mensuales</li>
                 <li>Predicciones inteligentes</li>
                 <li>Recomendaciones de optimizacion</li>
                 <li>Analisis de recursos</li>
               </ul>
               <Link to="/login" className={styles.pricingCta}>Agregar AI</Link>
+            </div>
+            <div className={styles.pricingCard}>
+              <span className={styles.pricingPlan}>Add-on Mantenimiento</span>
+              <div className={styles.pricingPrice}>
+                <span className={styles.priceFrom}>+</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.maintenanceMonthly)}</span>
+                <span className={styles.priceUnit}>/mes</span>
+              </div>
+              <ul className={styles.pricingFeatures}>
+                <li>Mantenimiento preventivo antes de fallas</li>
+                <li>Mano de obra incluida</li>
+                <li>Tecnicos para antenas/estanques</li>
+                <li>Equipos reemplazados se facturan aparte</li>
+              </ul>
+              <Link to="/login" className={styles.pricingCta}>Agregar Mantenimiento</Link>
+            </div>
+            <div className={styles.pricingCard}>
+              <span className={styles.pricingPlan}>Add-on Almacenamiento</span>
+              <div className={styles.pricingPrice}>
+                <span className={styles.priceFrom}>+</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.storagePerInfra)}</span>
+                <span className={styles.priceUnit}>/infra/mes</span>
+              </div>
+              <ul className={styles.pricingFeatures}>
+                <li>Almacenamiento de datos historicos</li>
+                <li>Cobro por cada torre/estanque</li>
+                <li>Acceso a historiales completos</li>
+              </ul>
+              <Link to="/login" className={styles.pricingCta}>Agregar Almacenamiento</Link>
+            </div>
+            <div className={styles.pricingCard}>
+              <span className={styles.pricingPlan}>Add-on Soporte Plataforma</span>
+              <div className={styles.pricingPrice}>
+                <span className={styles.priceFrom}>+</span>
+                <span className={styles.priceValue}>{formatCurrency(PRICING.platformSupportMonthly)}</span>
+                <span className={styles.priceUnit}>/mes</span>
+              </div>
+              <ul className={styles.pricingFeatures}>
+                <li>Soporte continuo de la plataforma</li>
+                <li>Actualizaciones y mejoras del sistema</li>
+                <li>Se activa 6 meses despues de instalacion</li>
+              </ul>
+              <Link to="/login" className={styles.pricingCta}>Agregar Soporte</Link>
             </div>
           </div>
         </div>

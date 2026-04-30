@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Card } from '../../Components/Card';
 import { useAuth } from '../../Contexts/Auth';
-import { mockClients, PRICING } from '../../Data';
+import { mockClients, calculateInstallationMonthly } from '../../Data';
 import { formatCurrency, formatDate, formatTierName } from '../../Utils';
 import styles from './Profile.module.css';
 
 const roleLabels: Record<string, string> = {
   admin: 'Administrador',
   telecom: 'Telecomunicaciones',
-  'fishfarm-normal': 'Piscifactoria - Normal',
-  'fishfarm-premium': 'Piscifactoria - AI',
+  fishfarm: 'Piscifactoria',
+  'fishfarm-ai': 'Piscifactoria + AI',
   technician: 'Tecnico Telemetrix',
 };
 
@@ -63,18 +63,18 @@ export const Profile = () => {
         const startDate = new Date(sub.startDate);
         const monthsSinceStart = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 30));
         const isFirstYear = monthsSinceStart < 12;
-        const installment = isFirstYear ? Math.round((PRICING.installationPerSite * client.sites) / PRICING.installmentMonths) : 0;
+        const installment = isFirstYear ? calculateInstallationMonthly(client.installations, client.withDevices) : 0;
         return (
           <Card>
             <h3 className={styles.cardTitle}>Resumen de Cuenta</h3>
             <div className={styles.infoGrid}>
               <div className={styles.infoItem}>
                 <span className={styles.infoLabel}>Plan</span>
-                <span className={styles.infoValue}>{formatTierName(client.tier, client.aiAddon)}</span>
+                <span className={styles.infoValue}>{formatTierName(client.aiAddon, client.maintenanceAddon, client.storageAddon, client.platformSupportAddon)}</span>
               </div>
               <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>Sitios monitoreados</span>
-                <span className={styles.infoValue}>{client.sites} {sub.type === 'telecom' ? 'torres' : 'estanques'}</span>
+                <span className={styles.infoLabel}>Instalaciones</span>
+                <span className={styles.infoValue}>{client.installations} ({client.withDevices ? 'con dispositivos' : 'sin dispositivos'})</span>
               </div>
               <div className={styles.infoItem}>
                 <span className={styles.infoLabel}>Costo plataforma</span>
@@ -83,7 +83,7 @@ export const Profile = () => {
               {isFirstYear && (
                 <div className={styles.infoItem}>
                   <span className={styles.infoLabel}>Cuota instalacion</span>
-                  <span className={styles.infoValue} style={{ color: 'var(--color-warning)' }}>{formatCurrency(installment)}/mes (year 1)</span>
+                  <span className={styles.infoValue} style={{ color: 'var(--color-warning)' }}>{formatCurrency(installment)}/mes (año 1)</span>
                 </div>
               )}
               <div className={styles.infoItem}>

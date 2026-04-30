@@ -5,8 +5,8 @@ import type { UserRole } from '../../Types';
 const roleRoutes: Record<UserRole, string> = {
   admin: '/app/admin',
   telecom: '/app/telecom',
-  'fishfarm-normal': '/app/fishfarm',
-  'fishfarm-premium': '/app/fishfarm',
+  'fishfarm': '/app/fishfarm',
+  'fishfarm-ai': '/app/fishfarm',
   technician: '/app/technician',
 };
 

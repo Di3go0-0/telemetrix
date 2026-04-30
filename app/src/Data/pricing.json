@@ -4,29 +4,16 @@
 
   "plans": {
     "basic": {
-      "name": "Basico",
-      "description": "Monitoreo 24/7 + mantenimiento de sensores Telemetrix",
-      "pricePerSite": 350000,
+      "name": "Base",
+      "description": "Monitoreo 24/7 de infraestructura critica con plataforma Telemetrix",
+      "monthlyPrice": 8000000,
       "includes": [
+        "Instalacion de dispositivos en infraestructura critica",
+        "Plataforma de monitoreo de infraestructura",
         "Dashboard personalizado",
         "Monitoreo en tiempo real 24/7",
         "Alertas y notificaciones",
-        "Mantenimiento de sensores Telemetrix",
-        "Historial de datos 30 dias",
-        "Soporte por email"
-      ]
-    },
-    "plus": {
-      "name": "Plus",
-      "description": "Basico + mantenimiento de infraestructura del cliente",
-      "pricePerSite": 580000,
-      "includes": [
-        "Todo lo del plan Basico",
-        "Mantenimiento de instalaciones del cliente",
-        "Tecnicos para torres/estanques",
-        "Dashboard de mantenimiento",
-        "Soporte prioritario 24/7",
-        "Reportes de mantenimiento"
+        "Soporte tecnico de dispositivos IoT de monitoreo (segun garantia)"
       ]
     }
   },
@@ -35,41 +22,92 @@
     "ai": {
       "name": "AI",
       "description": "Reportes con inteligencia artificial, predicciones y recomendaciones",
-      "pricePerSite": 200000,
+      "monthlyPrice": 2000000,
       "includes": [
         "Reportes AI mensuales",
         "Predicciones inteligentes",
         "Recomendaciones de optimizacion",
         "Analisis de recursos"
       ]
+    },
+    "maintenance": {
+      "name": "Mantenimiento de Instalaciones",
+      "description": "Mantenimiento preventivo de infraestructura del cliente (antenas, estanques). Incluye mano de obra, se cobra aparte el equipo reemplazado.",
+      "monthlyPrice": 2000000,
+      "includes": [
+        "Mantenimiento preventivo antes de fallas",
+        "Mano de obra incluida en la suscripcion",
+        "Tecnicos especializados para antenas/estanques",
+        "Costo de equipos reemplazados se factura aparte"
+      ]
+    },
+    "platformSupport": {
+      "name": "Soporte y Servicio de Plataforma",
+      "description": "Soporte y servicio continuo de la plataforma de monitoreo. Se activa 6 meses despues de la instalacion.",
+      "monthlyPrice": 2000000,
+      "activationMonths": 6,
+      "includes": [
+        "Soporte continuo de la plataforma",
+        "Actualizaciones y mejoras del sistema",
+        "Asistencia tecnica de plataforma",
+        "Se activa 6 meses despues de la instalacion"
+      ]
+    },
+    "storage": {
+      "name": "Almacenamiento de Datos Historicos",
+      "description": "Almacenamiento de datos historicos por infraestructura monitoreada. Se cobra por cada torre o estanque individualmente.",
+      "monthlyPricePerInfra": 2000000,
+      "includes": [
+        "Almacenamiento de datos historicos",
+        "Cobro por cada torre/estanque individual",
+        "Acceso a historiales completos"
+      ]
     }
   },
 
   "installation": {
-    "description": "Costo de instalacion de sensores - se cobra solo el primer year, dividido en 12 cuotas",
-    "perSite": 1200000,
+    "description": "Instalacion de dispositivos en infraestructura critica. Se paga en 1 año (12 cuotas mensuales).",
+    "withoutDevices": 20000000,
+    "withDevices": 30000000,
     "installments": 12,
-    "note": "A partir del segundo year solo se cobra la plataforma"
+    "note": "A partir del segundo año solo se cobra la plataforma",
+    "discounts": {
+      "twoInstallations": 0.05,
+      "threeOrMore": 0.10
+    }
+  },
+
+  "warranties": {
+    "clientResponsibility": "El cliente asume riesgos y gastos de daño de dispositivos por desastres naturales",
+    "companyResponsibility": "En caso de daño de dispositivos por mala configuracion de la empresa, la empresa asume el costo del equipo y de la instalacion"
   },
 
   "examples": {
-    "basic4sites_year1": {
-      "label": "Basico - 4 sitios - Primer year",
-      "platform": "350000 x 4 = 1.400.000/mes",
-      "installation": "1.200.000 x 4 / 12 = 400.000/mes",
-      "total": "1.800.000/mes"
+    "single_install_no_devices": {
+      "label": "1 instalacion (sin dispositivos) - Primer año",
+      "installation": "20.000.000 / 12 = 1.666.667/mes",
+      "platform": "8.000.000/mes",
+      "total": "9.666.667/mes"
     },
-    "basic4sites_year2": {
-      "label": "Basico - 4 sitios - Segundo year en adelante",
-      "platform": "350000 x 4 = 1.400.000/mes",
-      "installation": "0",
-      "total": "1.400.000/mes"
+    "single_install_with_devices": {
+      "label": "1 instalacion (con dispositivos) - Primer año",
+      "installation": "30.000.000 / 12 = 2.500.000/mes",
+      "platform": "8.000.000/mes",
+      "total": "10.500.000/mes"
     },
-    "plus3sites_ai_year1": {
-      "label": "Plus + AI - 3 sitios - Primer year",
-      "platform": "(580000 + 200000) x 3 = 2.340.000/mes",
-      "installation": "1.200.000 x 3 / 12 = 300.000/mes",
-      "total": "2.640.000/mes"
+    "two_installs_discount": {
+      "label": "2 instalaciones (con dispositivos) - 5% descuento en instalacion",
+      "installation": "(30.000.000 x 2) x 0.95 / 12 = 4.750.000/mes",
+      "platform": "8.000.000/mes",
+      "total": "12.750.000/mes"
+    },
+    "full_plan_with_addons": {
+      "label": "1 instalacion + AI + Mantenimiento - Primer año",
+      "installation": "30.000.000 / 12 = 2.500.000/mes",
+      "platform": "8.000.000/mes",
+      "ai": "2.000.000/mes",
+      "maintenance": "2.000.000/mes + equipos",
+      "total": "14.500.000/mes + equipos"
     }
   }
 }

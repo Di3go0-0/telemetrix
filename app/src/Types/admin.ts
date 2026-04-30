@@ -4,14 +4,17 @@ export interface Client {
   id: string;
   name: string;
   type: 'telecom' | 'fishfarm';
-  plan: 'normal' | 'premium';
   subscription: Subscription;
   contactEmail: string;
   revenue: number;
   status: 'active' | 'churning' | 'inactive';
-  tier: 'basic' | 'plus';
   aiAddon: boolean;
-  sites: number;
+  maintenanceAddon: boolean;
+  platformSupportAddon: boolean;
+  storageAddon: boolean;
+  infraCount: number;
+  installations: number;
+  withDevices: boolean;
 }
 
 export interface RevenueMetrics {

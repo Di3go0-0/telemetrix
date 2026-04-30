@@ -12,8 +12,8 @@ import { Button } from '../../../Components/Button';
 import { StatusIndicator } from '../../../Components/StatusIndicator';
 import { AlertBadge } from '../../../Components/AlertBadge';
 import { Card } from '../../../Components/Card';
-import { mockClients, mockRevenueMetrics, mockTelecomTowers, mockTelecomAlerts, mockFishFarm, mockFishFarmAlerts, mockSensorHealth, mockInvoices, mockMaintenanceRecords, PRICING, calculateInstallationMonthly } from '../../../Data';
-import { formatCurrency, formatPercent, formatPlanName } from '../../../Utils';
+import { mockClients, mockTelecomTowers, mockTelecomAlerts, mockFishFarm, mockFishFarmAlerts, mockSensorHealth, mockInvoices, mockMaintenanceRecords, PRICING, calculateInstallationMonthly } from '../../../Data';
+import { formatCurrency, formatPercent, formatTierName } from '../../../Utils';
 import type { Client } from '../../../Types';
 import styles from './AdminDashboard.module.css';
 
@@ -28,13 +28,7 @@ const tooltipStyle = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const currencyFormatter = (v: any) => formatCurrency(Number(v ?? 0));
 
-const planBadgeClass = (plan: string) => {
-  const map: Record<string, string> = {
-    normal: styles.planNormal,
-    premium: styles.planPremium,
-  };
-  return map[plan] ?? '';
-};
+const hasAddons = (c: Client) => c.aiAddon || c.maintenanceAddon || c.storageAddon || c.platformSupportAddon;
 
 const statusClass = (status: string) => {
   const map: Record<string, string> = {
@@ -59,13 +53,15 @@ const columns = [
     ),
   },
   {
-    key: 'plan' as const,
+    key: 'id' as const,
     header: 'Plan',
-    render: (val: Client['plan']) => (
-      <span className={`${styles.planBadge} ${planBadgeClass(val)}`}>
-        {formatPlanName(val)}
-      </span>
-    ),
+    render: (_val: string, row: Client) => {
+      return (
+        <span className={`${styles.planBadge} ${hasAddons(row) ? styles.planPremium : styles.planNormal}`}>
+          {formatTierName(row.aiAddon, row.maintenanceAddon, row.storageAddon, row.platformSupportAddon)}
+        </span>
+      );
+    },
   },
   {
     key: 'revenue' as const,
@@ -126,7 +122,7 @@ export const AdminDashboard = () => {
   const clientBreakdown = filteredActiveClients.map((c) => ({
     name: c.name,
     type: c.type === 'telecom' ? 'Telecom' : 'Piscifactoria',
-    plan: formatPlanName(c.plan),
+    plan: formatTierName(c.aiAddon, c.maintenanceAddon, c.storageAddon, c.platformSupportAddon),
     monthly: c.subscription.monthlyPrice,
     annual: c.subscription.monthlyPrice * 12,
     status: c.subscription.status,
@@ -135,23 +131,25 @@ export const AdminDashboard = () => {
   const totalMonthly = clientBreakdown.reduce((s, c) => s + c.monthly, 0);
   const totalAnnual = clientBreakdown.reduce((s, c) => s + c.annual, 0);
 
-  // Revenue por plan (3 flujos)
-  const basicClients = filteredActiveClients.filter((c) => c.tier === 'basic');
-  const plusClients = filteredActiveClients.filter((c) => c.tier === 'plus');
+  // Revenue por componente
+  const platformMRR = filteredActiveClients.length * PRICING.platformMonthly;
   const aiClients = filteredActiveClients.filter((c) => c.aiAddon);
-
-  const basicMRR = basicClients.reduce((s, c) => s + (PRICING.basicPerSite * c.sites), 0);
-  const plusMRR = plusClients.reduce((s, c) => s + (PRICING.plusPerSite * c.sites), 0);
-  const aiMRR = aiClients.reduce((s, c) => s + (PRICING.aiAddonPerSite * c.sites), 0);
+  const maintenanceClients = filteredActiveClients.filter((c) => c.maintenanceAddon);
+  const supportClients = filteredActiveClients.filter((c) => c.platformSupportAddon);
+  const storageClients = filteredActiveClients.filter((c) => c.storageAddon);
+  const aiMRR = aiClients.length * PRICING.aiMonthly;
+  const maintenanceMRR = maintenanceClients.length * PRICING.maintenanceMonthly;
+  const supportMRR = supportClients.length * PRICING.platformSupportMonthly;
+  const storageMRR = storageClients.reduce((s, c) => s + (PRICING.storagePerInfra * c.infraCount), 0);
 
   // Instalación (clientes año 1)
   const firstYearClients = filteredActiveClients.filter((c) => {
     const months = Math.floor((Date.now() - new Date(c.subscription.startDate).getTime()) / (1000 * 60 * 60 * 24 * 30));
     return months < 12;
   });
-  const installMRR = firstYearClients.reduce((s, c) => s + calculateInstallationMonthly(c.sites), 0);
+  const installMRR = firstYearClients.reduce((s, c) => s + calculateInstallationMonthly(c.installations, c.withDevices), 0);
 
-  // Costos mtto (solo Plus tiene costos operativos)
+  // Costos mtto (solo Mantenimiento tiene costos operativos)
   const mttoCosts = mockMaintenanceRecords
     .filter((r) => r.date >= '2026-04-01')
     .filter((r) => sector === 'all' || mockClients.find((c) => c.name === r.clientName)?.type === sector)
@@ -160,17 +158,30 @@ export const AdminDashboard = () => {
   const brutoMRR = totalMRR + installMRR;
   const netoMRR = brutoMRR - mttoCosts;
 
-  // Charts
-  const revenueByType = sector === 'all'
-    ? mockRevenueMetrics.revenueByType
-    : mockRevenueMetrics.revenueByType.filter((r) =>
-        sector === 'telecom' ? r.type === 'Telecomunicaciones' : r.type === 'Piscifactorias'
-      );
+  // Charts - calculados dinámicamente desde clientes filtrados
+  const telecomClientsFiltered = filteredActiveClients.filter((c) => c.type === 'telecom');
+  const fishfarmClientsFiltered = filteredActiveClients.filter((c) => c.type === 'fishfarm');
+  const telecomRevenue = telecomClientsFiltered.reduce((s, c) => s + c.subscription.monthlyPrice, 0);
+  const fishfarmRevenue = fishfarmClientsFiltered.reduce((s, c) => s + c.subscription.monthlyPrice, 0);
+  const revenueByType = [
+    { type: 'Telecomunicaciones', amount: telecomRevenue },
+    { type: 'Piscifactorias', amount: fishfarmRevenue },
+  ].filter((r) => r.amount > 0);
+
+  // Historial: simular crecimiento proporcional al MRR actual
+  const revenueVariations = [0.30, 0.38, 0.45, 0.52, 0.48, 0.55, 0.63, 0.58, 0.72, 0.68, 0.85, 1.0];
+  const revenueHistory = revenueVariations.map((factor, i) => {
+    const d = new Date('2025-05-01');
+    d.setMonth(d.getMonth() + i);
+    return { timestamp: d.toISOString().slice(0, 7), value: Math.round(totalMRR * factor) };
+  });
 
   const revenueByPlan = [
-    { plan: 'Basico', amount: basicMRR },
-    { plan: 'Plus', amount: plusMRR },
-    { plan: 'AI Add-on', amount: aiMRR },
+    { plan: 'Plataforma', amount: platformMRR },
+    { plan: 'AI', amount: aiMRR },
+    { plan: 'Mantenimiento', amount: maintenanceMRR },
+    { plan: 'Almacenamiento', amount: storageMRR },
+    { plan: 'Soporte', amount: supportMRR },
   ].filter((p) => p.amount > 0);
 
   // Invoices
@@ -218,7 +229,7 @@ export const AdminDashboard = () => {
       <div className={styles.chartsGrid}>
         <ChartCard title="Ingresos Mensuales" subtitle="Ultimos 12 meses">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={mockRevenueMetrics.revenueHistory}>
+            <LineChart data={revenueHistory}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="timestamp" stroke="var(--color-text-muted)" fontSize={12} />
               <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={(v) => `${(v / 1000000).toFixed(0)}M`} />
@@ -295,13 +306,15 @@ export const AdminDashboard = () => {
         </div>
 
         <div onClick={() => setDetail('billing')} className={styles.clickable}>
-          <ChartCard title="Rentabilidad" subtitle={`Costos solo del Plan Plus · Margen: ${brutoMRR > 0 ? Math.round((netoMRR / brutoMRR) * 100) : 0}%`}>
+          <ChartCard title="Rentabilidad Mensual" subtitle={`Ingresos mensuales vs costos equipos · Margen: ${brutoMRR > 0 ? Math.round((netoMRR / brutoMRR) * 100) : 0}%`}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={[
-                { name: 'Basico', bruto: basicMRR, costos: 0 },
-                { name: 'Plus', bruto: plusMRR, costos: mttoCosts },
-                { name: 'AI', bruto: aiMRR, costos: 0 },
-                { name: 'Instal.', bruto: installMRR, costos: 0 },
+                { name: `Plataforma (${filteredActiveClients.length})`, bruto: platformMRR, costos: 0 },
+                { name: `AI (${aiClients.length})`, bruto: aiMRR, costos: 0 },
+                { name: `Mtto. (${maintenanceClients.length})`, bruto: maintenanceMRR, costos: mttoCosts },
+                { name: `Almac. (${storageClients.length})`, bruto: storageMRR, costos: 0 },
+                { name: `Soporte (${supportClients.length})`, bruto: supportMRR, costos: 0 },
+                { name: `Cuotas inst. (${firstYearClients.length})`, bruto: installMRR, costos: 0 },
               ]}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                 <XAxis dataKey="name" stroke="var(--color-text-muted)" fontSize={11} />
@@ -467,7 +480,7 @@ export const AdminDashboard = () => {
                     <div key={c.id} className={styles.breakdownRow}>
                       <div className={styles.breakdownInfo}>
                         <span className={styles.breakdownName}>{c.name}</span>
-                        <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatPlanName(c.plan)}</span>
+                        <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatTierName(c.aiAddon, c.maintenanceAddon, c.storageAddon, c.platformSupportAddon)}</span>
                       </div>
                       <span className={`${styles.statusBadge} ${statusClass(c.status)}`}>
                         {c.status === 'active' ? 'Activo' : c.status === 'churning' ? 'En riesgo' : 'Inactivo'}
@@ -523,7 +536,7 @@ export const AdminDashboard = () => {
                       <div key={c.id} className={styles.breakdownRow}>
                         <div className={styles.breakdownInfo}>
                           <span className={styles.breakdownName}>{c.name}</span>
-                          <span className={styles.breakdownMeta}>{formatCurrency(c.subscription.monthlyPrice)}/mes - {formatPlanName(c.plan)}</span>
+                          <span className={styles.breakdownMeta}>{formatCurrency(c.subscription.monthlyPrice)}/mes - {formatTierName(c.aiAddon, c.maintenanceAddon, c.storageAddon, c.platformSupportAddon)}</span>
                           {sensorIssue && (
                             <span className={styles.breakdownMeta} style={{ color: 'var(--color-warning)' }}>
                               {sensorIssue.sensorsWithIssues} sensores con problemas
@@ -585,7 +598,7 @@ export const AdminDashboard = () => {
                     <div key={c.id} className={styles.breakdownRow}>
                       <div className={styles.breakdownInfo}>
                         <span className={styles.breakdownName}>{c.name}</span>
-                        <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatPlanName(c.plan)}</span>
+                        <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatTierName(c.aiAddon, c.maintenanceAddon, c.storageAddon, c.platformSupportAddon)}</span>
                       </div>
                       <span className={`${styles.statusBadge} ${styles.statusChurning}`}>En riesgo</span>
                     </div>
@@ -649,7 +662,7 @@ export const AdminDashboard = () => {
                           <div key={c.id} className={styles.breakdownRow} onClick={() => { setDetail(null); navigate(`/app/admin/clients/${c.id}`); }}>
                             <div className={styles.breakdownInfo}>
                               <span className={styles.breakdownName}>{c.name}</span>
-                              <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatPlanName(c.plan)} - {formatCurrency(c.subscription.monthlyPrice)}/mes</span>
+                              <span className={styles.breakdownMeta}>{c.type === 'telecom' ? 'Telecom' : 'Piscifactoria'} - {formatTierName(c.aiAddon, c.maintenanceAddon, c.storageAddon, c.platformSupportAddon)} - {formatCurrency(c.subscription.monthlyPrice)}/mes</span>
                             </div>
                             <span className={styles.breakdownValue}>&rarr;</span>
                           </div>
@@ -720,7 +733,7 @@ export const AdminDashboard = () => {
               const laborCost = mttoRecords.reduce((s, r) => s + r.laborCost, 0);
               const totalCosts = partsCost + laborCost;
               const margin = brutoMRR > 0 ? Math.round((netoMRR / brutoMRR) * 100) : 0;
-              const plusClientsAll = mockClients.filter((c) => c.tier === 'plus' && c.status !== 'inactive');
+              const plusClientsAll = mockClients.filter((c) => c.maintenanceAddon && c.status !== 'inactive');
               const thisMonth = mockInvoices.filter((inv) => inv.month === '2026-04');
               return (
                 <>
@@ -731,17 +744,10 @@ export const AdminDashboard = () => {
                   <div className={styles.breakdownList}>
                     <div className={styles.breakdownRow}>
                       <div className={styles.breakdownInfo}>
-                        <span className={styles.breakdownName}>Plan Basico</span>
-                        <span className={styles.breakdownMeta}>{basicClients.length} clientes · Monitoreo + mtto. sensores</span>
+                        <span className={styles.breakdownName}>Plataforma Base</span>
+                        <span className={styles.breakdownMeta}>{filteredActiveClients.length} clientes · {formatCurrency(PRICING.platformMonthly)}/mes c/u</span>
                       </div>
-                      <span className={styles.breakdownValue}>{formatCurrency(basicMRR)}</span>
-                    </div>
-                    <div className={styles.breakdownRow}>
-                      <div className={styles.breakdownInfo}>
-                        <span className={styles.breakdownName}>Plan Plus</span>
-                        <span className={styles.breakdownMeta}>{plusClients.length} clientes · Basico + mtto. instalaciones</span>
-                      </div>
-                      <span className={styles.breakdownValue}>{formatCurrency(plusMRR)}</span>
+                      <span className={styles.breakdownValue}>{formatCurrency(platformMRR)}</span>
                     </div>
                     <div className={styles.breakdownRow}>
                       <div className={styles.breakdownInfo}>
@@ -752,8 +758,29 @@ export const AdminDashboard = () => {
                     </div>
                     <div className={styles.breakdownRow}>
                       <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>Add-on Mantenimiento</span>
+                        <span className={styles.breakdownMeta}>{maintenanceClients.length} clientes · Mtto. preventivo instalaciones</span>
+                      </div>
+                      <span className={styles.breakdownValue}>{formatCurrency(maintenanceMRR)}</span>
+                    </div>
+                    <div className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>Add-on Almacenamiento</span>
+                        <span className={styles.breakdownMeta}>{storageClients.length} clientes · {formatCurrency(PRICING.storagePerInfra)}/infra/mes</span>
+                      </div>
+                      <span className={styles.breakdownValue}>{formatCurrency(storageMRR)}</span>
+                    </div>
+                    <div className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
+                        <span className={styles.breakdownName}>Add-on Soporte Plataforma</span>
+                        <span className={styles.breakdownMeta}>{supportClients.length} clientes · {formatCurrency(PRICING.platformSupportMonthly)}/mes c/u</span>
+                      </div>
+                      <span className={styles.breakdownValue}>{formatCurrency(supportMRR)}</span>
+                    </div>
+                    <div className={styles.breakdownRow}>
+                      <div className={styles.breakdownInfo}>
                         <span className={styles.breakdownName}>Cuotas instalacion</span>
-                        <span className={styles.breakdownMeta}>{firstYearClients.length} clientes en year 1</span>
+                        <span className={styles.breakdownMeta}>{firstYearClients.length} clientes en año 1</span>
                       </div>
                       <span className={styles.breakdownValue}>{formatCurrency(installMRR)}</span>
                     </div>
@@ -763,15 +790,15 @@ export const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  <h4 className={styles.breakdownSection}>Costos operativos (Plan Plus)</h4>
+                  <h4 className={styles.breakdownSection}>Costos operativos (Equipos reemplazados)</h4>
                   <div className={styles.breakdownList}>
                     <div className={styles.breakdownRow}>
-                      <span className={styles.breakdownName}>Repuestos y materiales</span>
+                      <span className={styles.breakdownName}>Equipos y repuestos</span>
                       <span className={styles.breakdownValue} style={{ color: 'var(--color-danger)' }}>-{formatCurrency(partsCost)}</span>
                     </div>
                     <div className={styles.breakdownRow}>
-                      <span className={styles.breakdownName}>Mano de obra tecnicos</span>
-                      <span className={styles.breakdownValue} style={{ color: 'var(--color-danger)' }}>-{formatCurrency(laborCost)}</span>
+                      <span className={styles.breakdownName}>Mano de obra</span>
+                      <span className={styles.breakdownValue} style={{ color: 'var(--color-success)' }}>Incluida en suscripcion</span>
                     </div>
                     <div className={styles.breakdownRow}>
                       <span className={styles.breakdownName}><strong>Total costos</strong></span>
@@ -790,7 +817,7 @@ export const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  <h4 className={styles.breakdownSection}>Neto por cliente Plus</h4>
+                  <h4 className={styles.breakdownSection}>Neto por cliente con Mantenimiento</h4>
                   <div className={styles.breakdownList}>
                     {plusClientsAll.map((c) => {
                       const cInv = thisMonth.filter((inv) => inv.clientId === c.id);

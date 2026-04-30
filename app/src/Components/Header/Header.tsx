@@ -15,8 +15,8 @@ export const Header = ({ onMenuToggle }: Props) => {
     const labels: Record<string, string> = {
       admin: 'Administrador',
       telecom: 'Telecomunicaciones',
-      'fishfarm-normal': 'Piscifactoria',
-      'fishfarm-premium': 'Piscifactoria AI',
+      'fishfarm': 'Piscifactoria',
+      'fishfarm-ai': 'Piscifactoria AI',
       technician: 'Tecnico',
     };
     return labels[user.role] ?? user.role;

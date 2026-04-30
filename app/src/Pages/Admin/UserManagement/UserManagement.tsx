@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Card } from '../../../Components/Card';
 import { Button } from '../../../Components/Button';
-import { mockClients, PRICING, calculateMonthlyPrice, calculateInstallationMonthly, calculateFirstYearMonthly } from '../../../Data';
+import { mockClients, PRICING, calculateMonthlyPrice, calculateInstallationMonthly, calculateFirstYearMonthly, getInstallationDiscount } from '../../../Data';
 import { formatCurrency, formatTierName } from '../../../Utils';
 import type { Client } from '../../../Types';
 import styles from './UserManagement.module.css';
@@ -24,28 +24,29 @@ export const UserManagement = () => {
   const [contactEmail, setContactEmail] = useState('');
   const [contactPassword, setContactPassword] = useState('');
   const [companyType, setCompanyType] = useState<'telecom' | 'fishfarm'>('telecom');
-  const [tier, setTier] = useState<'basic' | 'plus'>('basic');
   const [aiAddon, setAiAddon] = useState(false);
-  const [sites, setSites] = useState(1);
+  const [maintenanceAddon, setMaintenanceAddon] = useState(false);
+  const [installations, setInstallations] = useState(1);
+  const [withDevices, setWithDevices] = useState(true);
   const [success, setSuccess] = useState('');
 
-  const pricePerSite = tier === 'plus' ? PRICING.plusPerSite : PRICING.basicPerSite;
-  const aiPerSite = aiAddon ? PRICING.aiAddonPerSite : 0;
-  const monthlyTotal = calculateMonthlyPrice(tier, sites, aiAddon);
+  const monthlyTotal = calculateMonthlyPrice(aiAddon, maintenanceAddon);
+  const discount = getInstallationDiscount(installations);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!companyName.trim() || !contactName.trim() || !contactEmail.trim() || !contactPassword.trim()) return;
-    setSuccess(`Empresa "${companyName}" creada con ${sites} sitios. Encargado: ${contactName} (${contactEmail}). Plan: ${formatTierName(tier, aiAddon)} - ${formatCurrency(monthlyTotal)}/mes`);
+    setSuccess(`Empresa "${companyName}" creada con ${installations} instalacion(es). Encargado: ${contactName} (${contactEmail}). Plan: ${formatTierName(aiAddon, maintenanceAddon, false, false)} - ${formatCurrency(monthlyTotal)}/mes`);
     setModal(null);
     setCompanyName('');
     setContactName('');
     setContactEmail('');
     setContactPassword('');
     setCompanyType('telecom');
-    setTier('basic');
     setAiAddon(false);
-    setSites(1);
+    setMaintenanceAddon(false);
+    setInstallations(1);
+    setWithDevices(true);
     setTimeout(() => setSuccess(''), 6000);
   };
 
@@ -82,8 +83,8 @@ export const UserManagement = () => {
                   <span className={`${styles.typeBadge} ${c.type === 'telecom' ? styles.typeTelecom : styles.typeFishfarm}`}>
                     {typeLabels[c.type]}
                   </span>
-                  <span className={styles.tierBadge}>{formatTierName(c.tier, c.aiAddon)}</span>
-                  <span className={styles.siteCount}>{c.sites} sitios</span>
+                  <span className={styles.tierBadge}>{formatTierName(c.aiAddon, c.maintenanceAddon, c.storageAddon, c.platformSupportAddon)}</span>
+                  <span className={styles.siteCount}>{c.installations} instalacion(es)</span>
                 </div>
               </div>
               <div className={styles.companyRight}>
@@ -134,49 +135,65 @@ export const UserManagement = () => {
               </div>
 
               <div className={styles.formSection}>
-                <h4 className={styles.formSectionTitle}>Plan y monitoreo</h4>
+                <h4 className={styles.formSectionTitle}>Instalacion</h4>
                 <div className={styles.field}>
-                  <label className={styles.label}>Plan</label>
-                  <select className={styles.select} value={tier} onChange={(e) => setTier(e.target.value as 'basic' | 'plus')}>
-                    <option value="basic">Basico - Monitoreo + Mtto. sensores ({formatCurrency(PRICING.basicPerSite)}/sitio)</option>
-                    <option value="plus">Plus - Basico + Mtto. instalaciones ({formatCurrency(PRICING.plusPerSite)}/sitio)</option>
-                  </select>
-                </div>
-                <label className={styles.checkboxItem}>
-                  <input type="checkbox" checked={aiAddon} onChange={(e) => setAiAddon(e.target.checked)} />
-                  Add-on AI (+{formatCurrency(PRICING.aiAddonPerSite)}/sitio) - Reportes, predicciones y recomendaciones
-                </label>
-                <div className={styles.field}>
-                  <label className={styles.label}>Cantidad de sitios ({companyType === 'telecom' ? 'torres' : 'estanques'})</label>
+                  <label className={styles.label}>Cantidad de instalaciones</label>
                   <div className={styles.quantityRow}>
-                    <button type="button" className={styles.qtyBtn} onClick={() => setSites(Math.max(1, sites - 1))}>-</button>
-                    <span className={styles.qtyValue}>{sites}</span>
-                    <button type="button" className={styles.qtyBtn} onClick={() => setSites(sites + 1)}>+</button>
+                    <button type="button" className={styles.qtyBtn} onClick={() => setInstallations(Math.max(1, installations - 1))}>-</button>
+                    <span className={styles.qtyValue}>{installations}</span>
+                    <button type="button" className={styles.qtyBtn} onClick={() => setInstallations(installations + 1)}>+</button>
                   </div>
                 </div>
+                <label className={styles.checkboxItem}>
+                  <input type="checkbox" checked={withDevices} onChange={(e) => setWithDevices(e.target.checked)} />
+                  Con dispositivos ({formatCurrency(PRICING.installWithDevices)}/instalacion vs {formatCurrency(PRICING.installWithoutDevices)} sin dispositivos)
+                </label>
+                {discount > 0 && (
+                  <p style={{ color: 'var(--color-success)', fontSize: 'var(--text-sm)', margin: 'var(--space-xs) 0 0' }}>
+                    Descuento por volumen: {discount * 100}% en instalaciones
+                  </p>
+                )}
+              </div>
+
+              <div className={styles.formSection}>
+                <h4 className={styles.formSectionTitle}>Add-ons</h4>
+                <label className={styles.checkboxItem}>
+                  <input type="checkbox" checked={aiAddon} onChange={(e) => setAiAddon(e.target.checked)} />
+                  Add-on AI (+{formatCurrency(PRICING.aiMonthly)}/mes) - Reportes, predicciones y recomendaciones
+                </label>
+                <label className={styles.checkboxItem}>
+                  <input type="checkbox" checked={maintenanceAddon} onChange={(e) => setMaintenanceAddon(e.target.checked)} />
+                  Add-on Mantenimiento (+{formatCurrency(PRICING.maintenanceMonthly)}/mes) - Mantenimiento preventivo, mano de obra incluida
+                </label>
               </div>
 
               <div className={styles.priceSummary}>
                 <div className={styles.priceRow}>
-                  <span>Plan {tier === 'plus' ? 'Plus' : 'Basico'} x {sites} sitios</span>
-                  <span>{formatCurrency(sites * pricePerSite)}/mes</span>
+                  <span>Plataforma (precio fijo)</span>
+                  <span>{formatCurrency(PRICING.platformMonthly)}/mes</span>
                 </div>
                 {aiAddon && (
                   <div className={styles.priceRow}>
-                    <span>Add-on AI x {sites} sitios</span>
-                    <span>{formatCurrency(sites * aiPerSite)}/mes</span>
+                    <span>Add-on AI</span>
+                    <span>+{formatCurrency(PRICING.aiMonthly)}/mes</span>
+                  </div>
+                )}
+                {maintenanceAddon && (
+                  <div className={styles.priceRow}>
+                    <span>Add-on Mantenimiento</span>
+                    <span>+{formatCurrency(PRICING.maintenanceMonthly)}/mes + equipos</span>
                   </div>
                 )}
                 <div className={styles.priceRow}>
-                  <span>Instalacion sensores ({sites} sitios en 12 cuotas)</span>
-                  <span>{formatCurrency(calculateInstallationMonthly(sites))}/mes</span>
+                  <span>Instalacion ({installations} x {formatCurrency(withDevices ? PRICING.installWithDevices : PRICING.installWithoutDevices)}{discount > 0 ? ` - ${discount * 100}% dto.` : ''} en 12 cuotas)</span>
+                  <span>{formatCurrency(calculateInstallationMonthly(installations, withDevices))}/mes</span>
                 </div>
                 <div className={`${styles.priceRow} ${styles.priceTotal}`}>
-                  <span>Primer year</span>
-                  <strong>{formatCurrency(calculateFirstYearMonthly(tier, sites, aiAddon))}/mes</strong>
+                  <span>Primer año</span>
+                  <strong>{formatCurrency(calculateFirstYearMonthly(installations, withDevices, aiAddon, maintenanceAddon))}/mes</strong>
                 </div>
                 <div className={styles.priceRow}>
-                  <span>A partir del 2do year</span>
+                  <span>A partir del 2do año</span>
                   <span>{formatCurrency(monthlyTotal)}/mes</span>
                 </div>
               </div>

@@ -41,7 +41,7 @@ export const ROIReports = () => {
       return null; // 'all'
     }
     if (user?.role === 'telecom') return 'telecom';
-    if (user?.role === 'fishfarm-normal' || user?.role === 'fishfarm-premium') return 'fishfarm';
+    if (user?.role === 'fishfarm' || user?.role === 'fishfarm-ai') return 'fishfarm';
     return null;
   };
 

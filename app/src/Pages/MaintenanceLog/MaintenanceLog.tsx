@@ -32,7 +32,7 @@ export const MaintenanceLog = () => {
   const [clientFilter, setClientFilter] = useState<string>('');
 
   // Filtrado para admin
-  const plusClients = mockClients.filter((c) => c.tier === 'plus');
+  const allActiveClients = mockClients.filter((c) => c.status !== 'inactive');
   const filterByClient = (clientName: string) => {
     if (!isAdmin) return clientName === user?.company;
     if (clientFilter) return clientName === clientFilter;
@@ -64,7 +64,7 @@ export const MaintenanceLog = () => {
         <div>
           <h1 className={styles.pageTitle}>{isAdmin ? 'Facturacion Global' : 'Facturacion'}</h1>
           <p className={styles.subtitle}>
-            {isAdmin ? 'Facturas y mantenimientos de todos los clientes Plus' : `Historial de facturas y mantenimientos - ${user?.company}`}
+            {isAdmin ? 'Facturas y mantenimientos de todos los clientes' : `Historial de facturas y mantenimientos - ${user?.company}`}
           </p>
         </div>
         <ExportButton label="Exportar" format="PDF" />
@@ -99,7 +99,7 @@ export const MaintenanceLog = () => {
             <span className={styles.filterLabel}>Cliente:</span>
             <select className={styles.filterSelect} value={clientFilter} onChange={(e) => { setClientFilter(e.target.value); if (e.target.value) setSectorFilter('all'); }}>
               <option value="">Todos</option>
-              {plusClients.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+              {allActiveClients.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
             </select>
           </div>
         </div>
@@ -297,9 +297,9 @@ export const MaintenanceLog = () => {
               <div className={styles.detailRow}><span>Sitio</span><span>{selectedMtto.siteName}</span></div>
               {isAdmin && <div className={styles.detailRow}><span>Cliente</span><span>{selectedMtto.clientName}</span></div>}
               <div className={styles.detailRow}><span>Tecnico</span><span>{selectedMtto.technicianName}</span></div>
-              <div className={styles.detailRow}><span>Mano de obra</span><span>{formatCurrency(selectedMtto.laborCost)}</span></div>
+              <div className={styles.detailRow}><span>Mano de obra</span><span style={{ color: 'var(--color-success)' }}>Incluida en suscripcion</span></div>
             </div>
-            <h4 className={styles.subsectionTitle}>Repuestos</h4>
+            <h4 className={styles.subsectionTitle}>Equipos reemplazados</h4>
             <div className={styles.breakdownList}>
               {selectedMtto.partsReplaced.map((p) => (
                 <div key={p.name} className={styles.breakdownRow}><span className={styles.breakdownName}>{p.name}</span><span className={styles.breakdownValue}>{formatCurrency(p.cost)}</span></div>

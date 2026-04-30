@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { Card } from '../../Components/Card';
 import { Button } from '../../Components/Button';
 import { useAuth } from '../../Contexts/Auth';
-import { mockClients, mockTelecomTowers, mockFishFarm, PRICING } from '../../Data';
+import { mockClients, mockTelecomTowers, mockFishFarm, PRICING, calculateMonthlyPrice, calculateInstallationMonthly, calculateStorageMonthly, getInstallationDiscount, WARRANTY_INFO } from '../../Data';
 import { formatCurrency, formatDate } from '../../Utils';
 import styles from './Subscription.module.css';
 
@@ -31,32 +31,23 @@ export const Subscription = () => {
   const daysLeft = Math.max(0, Math.ceil((new Date(sub.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
   const isExpiringSoon = daysLeft <= 30 && daysLeft > 0;
 
-  // Nuevo modelo: tier + aiAddon
-  const tier = client.tier;
-  const aiAddon = client.aiAddon;
-  const isBasic = tier === 'basic';
-  const isPlus = tier === 'plus';
+  const { aiAddon, maintenanceAddon, platformSupportAddon, storageAddon, infraCount, installations, withDevices } = client;
+
   // Calcular si esta en año 1 (pagando instalacion)
   const startDate = new Date(sub.startDate);
   const monthsSinceStart = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 30));
   const isFirstYear = monthsSinceStart < 12;
-  const installmentMonthly = isFirstYear ? Math.round((PRICING.installationPerSite * client.sites) / PRICING.installmentMonths) : 0;
+  const installmentMonthly = isFirstYear ? calculateInstallationMonthly(installations, withDevices) : 0;
+  const discount = getInstallationDiscount(installations);
 
   const isTelecom = sub.type === 'telecom';
   const currentSites = isTelecom
     ? mockTelecomTowers.map((t) => t.name)
     : mockFishFarm.ponds.map((p) => p.name);
   const siteLabel = isTelecom ? 'torres' : 'estanques';
-  const pricePerSite = isPlus ? PRICING.plusPerSite : PRICING.basicPerSite;
-  const [extraSites, setExtraSites] = useState(0);
-  const [addSiteSuccess, setAddSiteSuccess] = useState('');
-
-  const handleAddSites = () => {
-    if (extraSites <= 0) return;
-    setAddSiteSuccess(`${extraSites} ${siteLabel} agregado(s). Nuevo costo mensual: ${formatCurrency(sub.monthlyPrice + extraSites * pricePerSite)}/mes`);
-    setExtraSites(0);
-    setTimeout(() => setAddSiteSuccess(''), 5000);
-  };
+  const monthlyPlatform = calculateMonthlyPrice(aiAddon, maintenanceAddon, platformSupportAddon);
+  const monthlyStorage = storageAddon ? calculateStorageMonthly(infraCount) : 0;
+  const totalMonthly = monthlyPlatform + monthlyStorage;
 
   return (
     <div className={styles.page}>
@@ -66,14 +57,15 @@ export const Subscription = () => {
         <Card>
           <div className={styles.planHeader}>
             <div>
-              <div style={{ display: 'flex', gap: 'var(--space-xs)', marginBottom: 'var(--space-sm)' }}>
-                <span className={`${styles.planBadge} ${isPlus ? styles.planPremium : styles.planNormal}`}>
-                  {isPlus ? 'Plus' : 'Basico'}
-                </span>
+              <div style={{ display: 'flex', gap: 'var(--space-xs)', marginBottom: 'var(--space-sm)', flexWrap: 'wrap' }}>
+                <span className={`${styles.planBadge} ${styles.planNormal}`}>Base</span>
                 {aiAddon && <span className={`${styles.planBadge} ${styles.planPremium}`}>AI</span>}
+                {maintenanceAddon && <span className={`${styles.planBadge} ${styles.planPremium}`}>Mantenimiento</span>}
+                {storageAddon && <span className={`${styles.planBadge} ${styles.planPremium}`}>Almacenamiento</span>}
+                {platformSupportAddon && <span className={`${styles.planBadge} ${styles.planPremium}`}>Soporte</span>}
               </div>
               <h2 className={styles.planPrice}>
-                {formatCurrency(sub.monthlyPrice + installmentMonthly)}
+                {formatCurrency(totalMonthly + installmentMonthly)}
                 <span className={styles.perMonth}>/mes</span>
               </h2>
             </div>
@@ -89,19 +81,43 @@ export const Subscription = () => {
             </div>
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>Plan</span>
-              <span className={styles.detailValue}>{isPlus ? 'Plus' : 'Basico'}{aiAddon ? ' + AI' : ''}</span>
+              <span className={styles.detailValue}>Base{aiAddon ? ' + AI' : ''}{maintenanceAddon ? ' + Mantenimiento' : ''}{storageAddon ? ' + Almacenamiento' : ''}{platformSupportAddon ? ' + Soporte' : ''}</span>
             </div>
             <div className={styles.detailRow}>
-              <span className={styles.detailLabel}>Sitios monitoreados</span>
-              <span className={styles.detailValue}>{client.sites} {siteLabel}</span>
+              <span className={styles.detailLabel}>Instalaciones</span>
+              <span className={styles.detailValue}>{installations} ({withDevices ? 'con dispositivos' : 'sin dispositivos'})</span>
             </div>
             <div className={styles.detailRow}>
               <span className={styles.detailLabel}>Plataforma</span>
-              <span className={styles.detailValue}>{formatCurrency(sub.monthlyPrice)}/mes</span>
+              <span className={styles.detailValue}>{formatCurrency(PRICING.platformMonthly)}/mes (precio fijo)</span>
             </div>
+            {aiAddon && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Add-on AI</span>
+                <span className={styles.detailValue}>+{formatCurrency(PRICING.aiMonthly)}/mes</span>
+              </div>
+            )}
+            {maintenanceAddon && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Add-on Mantenimiento</span>
+                <span className={styles.detailValue}>+{formatCurrency(PRICING.maintenanceMonthly)}/mes + equipos</span>
+              </div>
+            )}
+            {storageAddon && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Add-on Almacenamiento ({infraCount} infra)</span>
+                <span className={styles.detailValue}>+{formatCurrency(monthlyStorage)}/mes</span>
+              </div>
+            )}
+            {platformSupportAddon && (
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>Add-on Soporte Plataforma</span>
+                <span className={styles.detailValue}>+{formatCurrency(PRICING.platformSupportMonthly)}/mes</span>
+              </div>
+            )}
             {isFirstYear && (
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Cuota instalacion (year 1)</span>
+                <span className={styles.detailLabel}>Cuota instalacion (año 1){discount > 0 ? ` - ${discount * 100}% dto.` : ''}</span>
                 <span className={`${styles.detailValue} ${styles.expiring}`}>{formatCurrency(installmentMonthly)}/mes</span>
               </div>
             )}
@@ -124,19 +140,11 @@ export const Subscription = () => {
         <Card>
           <h3 className={styles.cardTitle}>Tu plan incluye</h3>
           <ul className={styles.featureList}>
-            <li className={styles.feature}>Monitoreo en tiempo real 24/7</li>
+            <li className={styles.feature}>Instalacion de dispositivos en infraestructura</li>
+            <li className={styles.feature}>Plataforma de monitoreo 24/7</li>
             <li className={styles.feature}>Alertas y notificaciones</li>
             <li className={styles.feature}>Dashboard personalizado</li>
-            <li className={styles.feature}>Mantenimiento de sensores Telemetrix</li>
-            <li className={styles.feature}>Historial de datos 30 dias</li>
-            {isPlus && (
-              <>
-                <li className={`${styles.feature} ${styles.premiumFeature}`}>Mantenimiento de instalaciones</li>
-                <li className={`${styles.feature} ${styles.premiumFeature}`}>Tecnicos para {isTelecom ? 'torres' : 'estanques'}</li>
-                <li className={`${styles.feature} ${styles.premiumFeature}`}>Dashboard de facturacion</li>
-                <li className={`${styles.feature} ${styles.premiumFeature}`}>Soporte prioritario 24/7</li>
-              </>
-            )}
+            <li className={styles.feature}>Soporte tecnico de dispositivos IoT (segun garantia)</li>
             {aiAddon && (
               <>
                 <li className={`${styles.feature} ${styles.premiumFeature}`}>Reportes AI mensuales</li>
@@ -144,41 +152,78 @@ export const Subscription = () => {
                 <li className={`${styles.feature} ${styles.premiumFeature}`}>Recomendaciones de optimizacion</li>
               </>
             )}
+            {maintenanceAddon && (
+              <>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Mantenimiento preventivo de instalaciones</li>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Tecnicos para {isTelecom ? 'antenas' : 'estanques'}</li>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Mano de obra incluida</li>
+              </>
+            )}
+            {storageAddon && (
+              <>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Almacenamiento de datos historicos</li>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Cobro por infraestructura ({infraCount})</li>
+              </>
+            )}
+            {platformSupportAddon && (
+              <>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Soporte continuo de plataforma</li>
+                <li className={`${styles.feature} ${styles.premiumFeature}`}>Actualizaciones y mejoras del sistema</li>
+              </>
+            )}
           </ul>
 
-          {isBasic && (
-            <div className={styles.upgradeCta}>
-              <p className={styles.upgradeText}>
-                Upgrade a Plus por {formatCurrency(PRICING.plusPerSite)}/sitio/mes - incluye mantenimiento de instalaciones, tecnicos y soporte 24/7
-              </p>
-              <Button variant="primary" onClick={() => setShowModal('upgrade')}>Upgrade a Plus</Button>
-            </div>
-          )}
           {!aiAddon && (
             <div className={styles.upgradeCta}>
               <p className={styles.upgradeText}>
-                Agrega AI por +{formatCurrency(PRICING.aiAddonPerSite)}/sitio/mes - reportes inteligentes, predicciones y recomendaciones
+                Agrega AI por +{formatCurrency(PRICING.aiMonthly)}/mes - reportes inteligentes, predicciones y recomendaciones
               </p>
               <Button variant="primary" onClick={() => setShowModal('add-ai')}>Agregar AI</Button>
+            </div>
+          )}
+          {!maintenanceAddon && (
+            <div className={styles.upgradeCta}>
+              <p className={styles.upgradeText}>
+                Agrega Mantenimiento por +{formatCurrency(PRICING.maintenanceMonthly)}/mes - mantenimiento preventivo antes de fallas, mano de obra incluida
+              </p>
+              <Button variant="primary" onClick={() => setShowModal('add-maintenance')}>Agregar Mantenimiento</Button>
+            </div>
+          )}
+          {!storageAddon && (
+            <div className={styles.upgradeCta}>
+              <p className={styles.upgradeText}>
+                Agrega Almacenamiento por +{formatCurrency(PRICING.storagePerInfra)}/infraestructura/mes - datos historicos completos
+              </p>
+              <Button variant="primary" onClick={() => setShowModal('add-storage')}>Agregar Almacenamiento</Button>
+            </div>
+          )}
+          {!platformSupportAddon && (
+            <div className={styles.upgradeCta}>
+              <p className={styles.upgradeText}>
+                Agrega Soporte de Plataforma por +{formatCurrency(PRICING.platformSupportMonthly)}/mes - soporte continuo y actualizaciones (se activa 6 meses despues de instalacion)
+              </p>
+              <Button variant="primary" onClick={() => setShowModal('add-support')}>Agregar Soporte</Button>
             </div>
           )}
         </Card>
       </div>
 
-      {isPlus && (
-        <Card>
-          <div className={styles.upgradeCta} onClick={() => navigate('/app/maintenance-log')} style={{ cursor: 'pointer' }}>
-            <div>
-              <h3 style={{ fontSize: 'var(--text-base)', fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Facturacion de Mantenimiento</h3>
-              <p className={styles.upgradeText}>Ver facturas, costos de repuestos, mano de obra y estado de pagos de tu plan Plus</p>
-            </div>
-            <span style={{ fontSize: 'var(--text-2xl)', color: 'var(--color-accent)' }}>&rarr;</span>
+      <Card>
+        <div className={styles.upgradeCta} onClick={() => navigate('/app/maintenance-log')} style={{ cursor: 'pointer' }}>
+          <div>
+            <h3 style={{ fontSize: 'var(--text-base)', fontWeight: 600, marginBottom: 'var(--space-xs)' }}>Facturacion</h3>
+            <p className={styles.upgradeText}>Ver facturas mensuales, desglose de plataforma{maintenanceAddon ? ', equipos reemplazados' : ''} y estado de pagos</p>
           </div>
-        </Card>
-      )}
+          <span style={{ fontSize: 'var(--text-2xl)', color: 'var(--color-accent)' }}>&rarr;</span>
+        </div>
+      </Card>
 
       <Card>
-        <h3 className={styles.cardTitle}>Sitios Monitoreados ({currentSites.length} {siteLabel})</h3>
+        <h3 className={styles.cardTitle}>Infraestructura Monitoreada ({currentSites.length} {siteLabel})</h3>
+        <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)', marginBottom: 'var(--space-sm)' }}>
+          El precio de la plataforma es fijo sin importar la cantidad de {siteLabel}.
+          {storageAddon ? ` El almacenamiento se cobra por cada ${isTelecom ? 'torre' : 'estanque'} (${formatCurrency(PRICING.storagePerInfra)}/infra/mes).` : ''}
+        </p>
         <div className={styles.sitesList}>
           {currentSites.map((name) => (
             <div key={name} className={styles.siteItem}>
@@ -187,38 +232,36 @@ export const Subscription = () => {
             </div>
           ))}
         </div>
+      </Card>
 
-        <div className={styles.addSiteSection}>
-          <h4 className={styles.addSiteTitle}>Agregar {siteLabel}</h4>
-          <p className={styles.addSitePrice}>Precio por {isTelecom ? 'torre' : 'estanque'}: <strong>{formatCurrency(pricePerSite)}/mes</strong></p>
-          <div className={styles.addSiteRow}>
-            <div className={styles.quantityControl}>
-              <button className={styles.qtyBtn} onClick={() => setExtraSites(Math.max(0, extraSites - 1))}>-</button>
-              <span className={styles.qtyValue}>{extraSites}</span>
-              <button className={styles.qtyBtn} onClick={() => setExtraSites(extraSites + 1)}>+</button>
-            </div>
-            {extraSites > 0 && (
-              <span className={styles.addSiteCost}>+{formatCurrency(extraSites * pricePerSite)}/mes</span>
-            )}
-            <Button variant="primary" size="sm" onClick={handleAddSites} disabled={extraSites === 0}>
-              Agregar
-            </Button>
+      <Card>
+        <h3 className={styles.cardTitle}>Garantias</h3>
+        <div className={styles.details}>
+          <div className={styles.detailRow}>
+            <span className={styles.detailLabel}>Responsabilidad del cliente</span>
+            <span className={styles.detailValue}>{WARRANTY_INFO.clientResponsibility}</span>
           </div>
-          {addSiteSuccess && <p className={styles.addSiteSuccess}>{addSiteSuccess}</p>}
+          <div className={styles.detailRow}>
+            <span className={styles.detailLabel}>Responsabilidad de la empresa</span>
+            <span className={styles.detailValue}>{WARRANTY_INFO.companyResponsibility}</span>
+          </div>
         </div>
       </Card>
 
       <Card>
         <h3 className={styles.cardTitle}>Acciones</h3>
         <div className={styles.actions}>
-          {isBasic && (
-            <Button variant="primary" onClick={() => setShowModal('upgrade')}>Upgrade a Plus</Button>
-          )}
           {!aiAddon && (
             <Button variant="primary" onClick={() => setShowModal('add-ai')}>Agregar AI</Button>
           )}
-          {isPlus && (
-            <Button variant="secondary" onClick={() => setShowModal('downgrade')}>Cambiar a Basico</Button>
+          {!maintenanceAddon && (
+            <Button variant="primary" onClick={() => setShowModal('add-maintenance')}>Agregar Mantenimiento</Button>
+          )}
+          {aiAddon && (
+            <Button variant="secondary" onClick={() => setShowModal('remove-ai')}>Quitar AI</Button>
+          )}
+          {maintenanceAddon && (
+            <Button variant="secondary" onClick={() => setShowModal('remove-maintenance')}>Quitar Mantenimiento</Button>
           )}
           <Button variant="secondary" onClick={() => setShowModal('renew')}>
             Renovar Suscripcion
@@ -232,36 +275,47 @@ export const Subscription = () => {
       {showModal && (
         <div className={styles.modalOverlay} onClick={() => setShowModal(null)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            {showModal === 'upgrade' && (
-              <>
-                <h3 className={styles.modalTitle}>Upgrade a Plus</h3>
-                <p className={styles.modalText}>
-                  Nuevo costo: <strong>{formatCurrency(PRICING.plusPerSite * client.sites)}/mes</strong> ({client.sites} sitios x {formatCurrency(PRICING.plusPerSite)})
-                </p>
-                <p className={styles.modalDetail}>
-                  Incluye: Todo lo del plan Basico + mantenimiento de instalaciones, tecnicos dedicados y soporte 24/7.
-                </p>
-              </>
-            )}
             {showModal === 'add-ai' && (
               <>
                 <h3 className={styles.modalTitle}>Agregar Add-on AI</h3>
                 <p className={styles.modalText}>
-                  Costo adicional: <strong>+{formatCurrency(PRICING.aiAddonPerSite * client.sites)}/mes</strong> ({client.sites} sitios x {formatCurrency(PRICING.aiAddonPerSite)})
+                  Costo adicional: <strong>+{formatCurrency(PRICING.aiMonthly)}/mes</strong>
                 </p>
                 <p className={styles.modalDetail}>
                   Incluye: Reportes AI mensuales, predicciones inteligentes, recomendaciones de optimizacion y analisis de recursos.
                 </p>
               </>
             )}
-            {showModal === 'downgrade' && (
+            {showModal === 'add-maintenance' && (
               <>
-                <h3 className={styles.modalTitle}>Cambiar a Basico</h3>
+                <h3 className={styles.modalTitle}>Agregar Add-on Mantenimiento</h3>
                 <p className={styles.modalText}>
-                  Nuevo costo: <strong>{formatCurrency(PRICING.basicPerSite * client.sites)}/mes</strong>
+                  Costo adicional: <strong>+{formatCurrency(PRICING.maintenanceMonthly)}/mes</strong> + costo de equipos reemplazados
+                </p>
+                <p className={styles.modalDetail}>
+                  Incluye: Mantenimiento preventivo antes de fallas, mano de obra incluida. Los equipos que se reemplacen se facturan aparte.
+                </p>
+              </>
+            )}
+            {showModal === 'remove-ai' && (
+              <>
+                <h3 className={styles.modalTitle}>Quitar Add-on AI</h3>
+                <p className={styles.modalText}>
+                  Nuevo costo: <strong>{formatCurrency(calculateMonthlyPrice(false, maintenanceAddon))}/mes</strong>
                 </p>
                 <p className={styles.modalWarning}>
-                  Perderas acceso al mantenimiento de instalaciones y soporte 24/7. Solo se mantendra monitoreo y mantenimiento de sensores Telemetrix.
+                  Perderas acceso a reportes AI, predicciones y recomendaciones.
+                </p>
+              </>
+            )}
+            {showModal === 'remove-maintenance' && (
+              <>
+                <h3 className={styles.modalTitle}>Quitar Add-on Mantenimiento</h3>
+                <p className={styles.modalText}>
+                  Nuevo costo: <strong>{formatCurrency(calculateMonthlyPrice(aiAddon, false))}/mes</strong>
+                </p>
+                <p className={styles.modalWarning}>
+                  Perderas acceso al mantenimiento preventivo de instalaciones. El soporte tecnico de sensores Telemetrix se mantiene segun garantia.
                 </p>
               </>
             )}
@@ -269,10 +323,10 @@ export const Subscription = () => {
               <>
                 <h3 className={styles.modalTitle}>Renovar Suscripcion</h3>
                 <p className={styles.modalText}>
-                  Renovar por 12 meses adicionales al precio actual de <strong>{formatCurrency(sub.monthlyPrice)}/mes</strong>.
+                  Renovar por 12 meses adicionales al precio actual de <strong>{formatCurrency(totalMonthly)}/mes</strong>.
                 </p>
                 <p className={styles.modalDetail}>
-                  Total anual: <strong>{formatCurrency(sub.monthlyPrice * 12)}</strong>
+                  Total anual: <strong>{formatCurrency(totalMonthly * 12)}</strong>
                 </p>
               </>
             )}

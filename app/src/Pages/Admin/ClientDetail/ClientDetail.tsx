@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router';
 import { Card } from '../../../Components/Card';
 import { TelecomPreview } from '../../../Components/MonitorPreview';
 import { FishFarmPreview } from '../../../Components/MonitorPreview';
-import { mockClients, mockTelecomTowers, mockFishFarm, PRICING } from '../../../Data';
+import { mockClients, mockTelecomTowers, mockFishFarm, calculateInstallationMonthly } from '../../../Data';
 import { formatCurrency, formatDate, formatTierName } from '../../../Utils';
 import styles from './ClientDetail.module.css';
 
@@ -24,7 +24,7 @@ export const ClientDetail = () => {
   const isExpiringSoon = daysLeft <= 30 && daysLeft > 0;
   const monthsSinceStart = Math.floor((Date.now() - new Date(sub.startDate).getTime()) / (1000 * 60 * 60 * 24 * 30));
   const isFirstYear = monthsSinceStart < 12;
-  const installment = isFirstYear ? Math.round((PRICING.installationPerSite * client.sites) / PRICING.installmentMonths) : 0;
+  const installment = isFirstYear ? calculateInstallationMonthly(client.installations, client.withDevices) : 0;
 
   return (
     <div className={styles.detail}>
@@ -70,11 +70,11 @@ export const ClientDetail = () => {
           <div className={styles.infoGrid}>
             <div className={styles.infoItem}>
               <span className={styles.infoLabel}>Plan</span>
-              <span className={styles.infoValue}>{formatTierName(client.tier, client.aiAddon)}</span>
+              <span className={styles.infoValue}>{formatTierName(client.aiAddon, client.maintenanceAddon, client.storageAddon, client.platformSupportAddon)}</span>
             </div>
             <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Sitios</span>
-              <span className={styles.infoValue}>{client.sites} {client.type === 'telecom' ? 'torres' : 'estanques'}</span>
+              <span className={styles.infoLabel}>Instalaciones</span>
+              <span className={styles.infoValue}>{client.installations} ({client.withDevices ? 'con dispositivos' : 'sin dispositivos'})</span>
             </div>
             <div className={styles.infoItem}>
               <span className={styles.infoLabel}>Plataforma</span>
@@ -82,7 +82,7 @@ export const ClientDetail = () => {
             </div>
             {isFirstYear && (
               <div className={styles.infoItem}>
-                <span className={styles.infoLabel}>Instalacion (year 1)</span>
+                <span className={styles.infoLabel}>Instalacion (año 1)</span>
                 <span className={styles.infoValue}>{formatCurrency(installment)}/mes</span>
               </div>
             )}

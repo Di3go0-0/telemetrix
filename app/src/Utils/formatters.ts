@@ -15,14 +15,13 @@ export const formatPercent = (value: number): string => {
   return `${value.toFixed(1)}%`;
 };
 
-export const formatPlanName = (plan: string): string => {
-  const labels: Record<string, string> = { normal: 'Normal', premium: 'AI', basic: 'Basico', plus: 'Plus' };
-  return labels[plan] ?? plan;
-};
-
-export const formatTierName = (tier: string, aiAddon: boolean): string => {
-  const base = tier === 'plus' ? 'Plus' : 'Basico';
-  return aiAddon ? `${base} + AI` : base;
+export const formatTierName = (aiAddon: boolean, maintenanceAddon: boolean, storageAddon = false, platformSupportAddon = false): string => {
+  const parts = ['Base'];
+  if (aiAddon) parts.push('AI');
+  if (maintenanceAddon) parts.push('Mtto.');
+  if (storageAddon) parts.push('Almac.');
+  if (platformSupportAddon) parts.push('Soporte');
+  return parts.join(' + ');
 };
 
 export const formatDate = (dateStr: string): string => {

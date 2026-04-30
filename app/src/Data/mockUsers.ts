@@ -22,7 +22,7 @@ export const mockUsers: User[] = [
     username: 'fishfarm',
     password: 'fish123',
     name: 'Jhon Perdomo',
-    role: 'fishfarm-normal',
+    role: 'fishfarm',
     company: 'AquaSur Piscifactorias',
   },
   {
@@ -30,7 +30,7 @@ export const mockUsers: User[] = [
     username: 'premium',
     password: 'premium123',
     name: 'Cristobal Ochoa',
-    role: 'fishfarm-premium',
+    role: 'fishfarm-ai',
     company: 'OceanFresh Premium',
   },
   {
