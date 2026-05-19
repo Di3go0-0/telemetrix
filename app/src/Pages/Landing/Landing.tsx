@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { ThemeToggle } from '../../Components/ThemeToggle';
 import { Logo } from '../../Components/Logo';
-import { PRICING, INSTALLATION_INFO, ADDON_INFO } from '../../Data';
+import { PRICING, INSTALLATION_INFO } from '../../Data';
 import { formatCurrency } from '../../Utils';
 import styles from './Landing.module.css';
 

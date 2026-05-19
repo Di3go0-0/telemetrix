@@ -27,7 +27,6 @@ const generateMonthlyHistory = (client: Client): MonthDetail[] => {
   const end = client.status === 'inactive' ? new Date(client.subscription.endDate) : new Date();
   const months: MonthDetail[] = [];
 
-  const installTotal = calculateInstallationTotal(client.installations, client.withDevices);
   const installMonthly = calculateInstallationMonthly(client.installations, client.withDevices);
 
   const current = new Date(start.getFullYear(), start.getMonth(), 1);

@@ -1,9 +1,9 @@
-FROM oven/bun:1 AS build
+FROM node:22-alpine AS build
 WORKDIR /app
-COPY app/package.json app/bun.lock ./
-RUN bun install --frozen-lockfile
+COPY app/package.json ./
+RUN npm install
 COPY app/ .
-RUN bun run build
+RUN npm run build
 
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
